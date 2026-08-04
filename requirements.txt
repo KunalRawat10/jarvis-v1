@@ -1,0 +1,15 @@
+google-genai
+python-dotenv
+
+faster-whisper
+ctranslate2
+onnxruntime
+
+numpy
+scipy
+sounddevice
+
+edge-tts
+playsound3
+
+requests

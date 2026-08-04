@@ -73,3 +73,11 @@ APP_NAME = "Jarvis"
 VERSION = "1.0.0"
 
 DEBUG = True
+
+# -------------------------
+# Speech
+# -------------------------
+
+TTS_VOICE = "en-US-AriaNeural"
+
+SPEECH_FILE = "cache/speech.mp3"
