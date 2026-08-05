@@ -36,7 +36,6 @@ class VectorIndex:
 
             )
 
-            # Skip duplicate facts
             if key in seen:
                 continue
 
@@ -73,6 +72,13 @@ class VectorIndex:
         threshold: float = 0.20,
     ):
 
+        # -----------------------------
+        # Build the index only once,
+        # when it is first needed.
+        # -----------------------------
+        if not self.entries:
+            self.build()
+
         query_vector = embedding_engine.encode(query)
 
         scored = []
@@ -88,11 +94,9 @@ class VectorIndex:
 
             )
 
-            # Ignore weak matches
             if similarity < threshold:
                 continue
 
-            # Don't expose the embedding vector
             result = {
 
                 "category": fact["category"],

@@ -7,7 +7,6 @@ from core.ai.ai import ask_ai
 from core.audio.recorder import record_audio
 from core.logger import logger
 from core.memory.middleware import memory_middleware
-from core.memory.vector_index import vector_index
 from core.router import handle_request
 from core.speech.engine import speak
 from core.transcriber import transcribe
@@ -49,15 +48,6 @@ def main():
     print("Say 'exit' or 'quit' to close Jarvis.")
     print("=" * 50)
 
-    # ----------------------------------------
-    # Build Semantic Memory Index
-    # ----------------------------------------
-
-    print("Building semantic memory index...")
-
-    vector_index.build()
-
-    print("Semantic memory ready.")
 
     logger.info("Jarvis started.")
 
