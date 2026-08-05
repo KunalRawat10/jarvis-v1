@@ -19,6 +19,14 @@ class BrowserSkill(Skill):
         return "browser"
 
     @property
+    def description(self) -> str:
+
+        return (
+            "Open websites, browse the internet, "
+            "or search Google for information."
+        )
+
+    @property
     def intent(self) -> Intent:
 
         return Intent.BROWSER

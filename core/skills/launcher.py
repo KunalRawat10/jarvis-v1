@@ -18,6 +18,14 @@ class LauncherSkill(Skill):
         return "launcher"
 
     @property
+    def description(self) -> str:
+        return (
+            "Launch desktop applications, "
+            "open installed programs, "
+            "or start websites."
+        )
+
+    @property
     def intent(self) -> Intent:
         return Intent.LAUNCHER
 

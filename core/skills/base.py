@@ -21,6 +21,15 @@ class Skill(ABC):
 
     @property
     @abstractmethod
+    def description(self) -> str:
+        """
+        Semantic description of what the skill does.
+        Used by the semantic planner.
+        """
+        pass
+
+    @property
+    @abstractmethod
     def intent(self) -> Intent:
         """
         Intent handled by this skill.

@@ -19,6 +19,14 @@ class CalculatorSkill(Skill):
         return "calculator"
 
     @property
+    def description(self) -> str:
+
+        return (
+            "Perform mathematical calculations "
+            "and evaluate arithmetic expressions."
+        )
+
+    @property
     def intent(self) -> Intent:
 
         return Intent.CALCULATOR
