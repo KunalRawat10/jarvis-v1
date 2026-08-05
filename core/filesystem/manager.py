@@ -70,6 +70,35 @@ class FilesystemManager:
 
         return f"{name.title()} folder not found."
 
+    def create_folder(
+        self,
+        name: str,
+    ) -> str:
+
+        desktop = None
+
+        for path in self.folders["desktop"]:
+
+            if path.exists():
+
+                desktop = path
+
+                break
+
+        if desktop is None:
+
+            return "Desktop folder not found."
+
+        folder = desktop / name
+
+        if folder.exists():
+
+            return f"Folder '{name}' already exists."
+
+        folder.mkdir()
+
+        return f"Created folder '{name}'."
+
     def handle(
         self,
         prompt: str,
@@ -77,15 +106,31 @@ class FilesystemManager:
 
         text = prompt.lower()
 
-        if "open" not in text:
+        # -------------------------
+        # Open folders
+        # -------------------------
 
-            return None
+        if "open" in text:
 
-        for folder in self.folders:
+            for folder in self.folders:
 
-            if folder in text:
+                if folder in text:
 
-                return self.open_folder(folder)
+                    return self.open_folder(folder)
+
+        # -------------------------
+        # Create folder
+        # -------------------------
+
+        if text.startswith("create folder"):
+
+            name = prompt[len("create folder"):].strip()
+
+            if not name:
+
+                return "What should I name the folder?"
+
+            return self.create_folder(name)
 
         return None
 

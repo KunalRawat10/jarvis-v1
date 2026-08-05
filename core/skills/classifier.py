@@ -111,7 +111,7 @@ class IntentClassifier:
                 "delete": 3,
                 "copy": 3,
                 "move": 3,
-                "create": 3,
+                "create": 5,
 
                 "desktop": 6,
                 "downloads": 6,
