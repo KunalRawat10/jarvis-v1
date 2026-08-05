@@ -106,13 +106,19 @@ class IntentClassifier:
                 "file": 3,
                 "folder": 3,
                 "directory": 3,
+
                 "rename": 3,
                 "delete": 3,
                 "copy": 3,
                 "move": 3,
+                "create": 3,
+
+                "desktop": 6,
+                "downloads": 6,
+                "documents": 6,
+                "pictures": 6,
 
             },
-
         }
 
     def classify(

@@ -4,6 +4,8 @@ Filesystem Skill
 Handles file and folder operations.
 """
 
+from core.filesystem.manager import filesystem_manager
+
 from core.skills.base import Skill
 from core.skills.intents import Intent
 
@@ -32,14 +34,10 @@ class FilesystemSkill(Skill):
         self,
         prompt: str,
     ) -> str | None:
-        """
-        Handle filesystem requests.
 
-        Implementation will be added
-        incrementally.
-        """
-
-        return None
+        return filesystem_manager.handle(
+            prompt
+        )
 
 
 filesystem_skill = FilesystemSkill()
