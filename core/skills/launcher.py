@@ -1,11 +1,14 @@
 """
 Launcher Skill
 
-Handles launching desktop applications and websites.
+Handles launching desktop applications
+and websites.
 """
 
-from core.skills.base import Skill
 from core.commands import execute_command
+
+from core.skills.base import Skill
+from core.skills.intents import Intent
 
 
 class LauncherSkill(Skill):
@@ -14,29 +17,24 @@ class LauncherSkill(Skill):
     def name(self) -> str:
         return "launcher"
 
-    def can_handle(
-        self,
-        prompt: str,
-    ) -> bool:
-
-        prompt = prompt.lower()
-
-        return (
-            prompt.startswith("open ")
-            or prompt.startswith("launch ")
-        )
+    @property
+    def intent(self) -> Intent:
+        return Intent.LAUNCHER
 
     def handle(
         self,
         prompt: str,
-    ) -> str:
+    ) -> str | None:
+        """
+        Launch an application or website.
+        """
 
         response = execute_command(prompt)
 
         if response is None:
-
-            return (
-                "I couldn't find that application."
-            )
+            return "I couldn't find that application."
 
         return response
+
+
+launcher_skill = LauncherSkill()

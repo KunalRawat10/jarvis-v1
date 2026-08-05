@@ -5,8 +5,9 @@ Allows the user to interact with
 Jarvis's long-term memory.
 """
 
-from core.skills.base import Skill
 from core.memory.manager import memory_manager
+from core.skills.base import Skill
+from core.skills.intents import Intent
 
 
 class MemorySkill(Skill):
@@ -15,37 +16,14 @@ class MemorySkill(Skill):
     def name(self) -> str:
         return "memory"
 
-    def can_handle(
-        self,
-        prompt: str,
-    ) -> bool:
-
-        prompt = prompt.lower()
-
-        keywords = [
-
-            "remember",
-            "memory",
-            "memories",
-            "what do you know",
-            "what have you remembered",
-            "tell me about me",
-            "preferences",
-            "projects",
-            "profile",
-            "forget",
-
-        ]
-
-        return any(
-            keyword in prompt
-            for keyword in keywords
-        )
+    @property
+    def intent(self) -> Intent:
+        return Intent.MEMORY
 
     def handle(
         self,
         prompt: str,
-    ) -> str:
+    ) -> str | None:
 
         text = prompt.lower()
 
@@ -76,10 +54,7 @@ class MemorySkill(Skill):
         # Preferences
         # ---------------------------------
 
-        if (
-            "preference" in text
-            or "preferences" in text
-        ):
+        if "preference" in text:
 
             memory = memory_manager.retrieve_context(
                 "preferences"
@@ -100,10 +75,7 @@ class MemorySkill(Skill):
         # Projects
         # ---------------------------------
 
-        if (
-            "project" in text
-            or "projects" in text
-        ):
+        if "project" in text:
 
             memory = memory_manager.retrieve_context(
                 "projects"
@@ -144,10 +116,7 @@ class MemorySkill(Skill):
                 "I couldn't find any stored profile information."
             )
 
-        return (
-            "I couldn't understand the memory request."
-        )
+        return None
 
 
-# Singleton instance
 memory_skill = MemorySkill()

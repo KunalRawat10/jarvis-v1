@@ -1,10 +1,12 @@
 """
 Base Skill
 
-Every Jarvis skill should inherit from this class.
+Every Jarvis skill inherits from this class.
 """
 
 from abc import ABC, abstractmethod
+
+from core.skills.intents import Intent
 
 
 class Skill(ABC):
@@ -13,18 +15,15 @@ class Skill(ABC):
     @abstractmethod
     def name(self) -> str:
         """
-        Name of the skill.
+        Human-readable skill name.
         """
         pass
 
+    @property
     @abstractmethod
-    def can_handle(
-        self,
-        prompt: str,
-    ) -> bool:
+    def intent(self) -> Intent:
         """
-        Return True if this skill
-        can handle the request.
+        Intent handled by this skill.
         """
         pass
 
@@ -32,8 +31,12 @@ class Skill(ABC):
     def handle(
         self,
         prompt: str,
-    ) -> str:
+    ) -> str | None:
         """
         Execute the skill.
+
+        Returns:
+            str: Response if successful.
+            None: If the skill could not execute.
         """
         pass

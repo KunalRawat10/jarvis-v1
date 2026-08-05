@@ -1,34 +1,31 @@
 """
-Jarvis Router
-
-Routes requests to registered skills.
+Jarvis Request Router
 """
 
-from core.skills.manager import skill_manager
-from core.skills.launcher import LauncherSkill
+import core.skills
+
+from core.skills.classifier import classifier
+from core.skills.registry import registry
 
 
-# ---------------------------------------------------------
-# Register Skills
-# ---------------------------------------------------------
-
-skill_manager.register(
-    LauncherSkill()
-)
-
-
-def handle_request(prompt):
+def handle_request(prompt: str):
     """
-    Route the request through the Skill Manager.
+    Route a request to the correct skill.
 
-    Returns:
-        handled (bool)
-        response (str | None)
+    Returns
+    -------
+    (handled, response)
     """
 
-    handled, response = skill_manager.handle(prompt)
+    intent = classifier.classify(prompt)
 
-    if handled:
-        return True, response
+    reply = registry.execute(
+        intent,
+        prompt,
+    )
 
-    return False, None
+    if reply is None:
+
+        return False, None
+
+    return True, reply

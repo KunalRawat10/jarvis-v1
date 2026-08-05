@@ -39,10 +39,6 @@ class MemoryManager:
         Update long-term memory.
         """
 
-        # ----------------------------------------
-        # Rule-based extraction
-        # ----------------------------------------
-
         extracted = extractor.extract(user_message)
 
         for memory in extracted:
@@ -53,10 +49,6 @@ class MemoryManager:
                 memory["field"],
                 memory["value"],
             )
-
-        # ----------------------------------------
-        # AI-based extraction
-        # ----------------------------------------
 
         decision = decision_engine.decide(
             user_message
@@ -93,6 +85,9 @@ class MemoryManager:
         self,
         filename: str,
     ) -> str:
+        """
+        Remove path separators and extensions.
+        """
 
         filename = Path(filename).name
 
@@ -100,6 +95,39 @@ class MemoryManager:
             filename = Path(filename).stem
 
         return filename.strip()
+
+    def get_all_memory(self) -> str:
+        """
+        Return every stored memory as a single string.
+        """
+
+        memory_root = Path("memory")
+
+        if not memory_root.exists():
+            return ""
+
+        memories = []
+
+        for folder in sorted(memory_root.iterdir()):
+
+            if not folder.is_dir():
+                continue
+
+            for file in sorted(folder.glob("*.md")):
+
+                try:
+
+                    content = file.read_text(
+                        encoding="utf-8"
+                    ).strip()
+
+                    if content:
+                        memories.append(content)
+
+                except Exception:
+                    continue
+
+        return "\n\n".join(memories)
 
 
 memory_manager = MemoryManager()
