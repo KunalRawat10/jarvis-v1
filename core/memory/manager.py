@@ -8,27 +8,12 @@ from pathlib import Path
 
 from core.memory.decision import decision_engine
 from core.memory.extractor import extractor
-from core.memory.retriever import retriever
 from core.memory.storage import storage
 
 
 class MemoryManager:
 
-    def retrieve_context(self, user_prompt: str) -> str:
-        """
-        Return relevant memories.
-        """
 
-        memories = retriever.retrieve(user_prompt)
-
-        if not memories:
-            return ""
-
-        return (
-            "Relevant Long-Term Memory:\n"
-            "--------------------------\n\n"
-            f"{memories}"
-        )
 
     def process_conversation(
         self,

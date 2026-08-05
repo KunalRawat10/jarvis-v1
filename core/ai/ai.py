@@ -1,6 +1,7 @@
 from core.ai.context import context
 from core.ai.service import ai_service
 from core.logger import logger
+from core.memory.context_retriever import context_retriever
 from core.memory.manager import memory_manager
 
 
@@ -16,9 +17,9 @@ def ask_ai(user_prompt: str) -> str:
     context.add_user(user_prompt)
 
     # ---------------------------------------------
-    # Retrieve relevant long-term memories
+    # Retrieve semantic memory context
     # ---------------------------------------------
-    memory_context = memory_manager.retrieve_context(
+    memory_context = context_retriever.retrieve(
         user_prompt
     )
 
@@ -54,7 +55,9 @@ Current Conversation:
 
         reply = ai_service.chat(full_prompt)
 
-        logger.info("AI response received successfully.")
+        logger.info(
+            "AI response received successfully."
+        )
 
         # ---------------------------------------------
         # Save assistant response
@@ -100,10 +103,6 @@ Current Conversation:
             "provider right now."
         )
 
-
-# ---------------------------------------------------------
-# Test Module
-# ---------------------------------------------------------
 
 if __name__ == "__main__":
 
