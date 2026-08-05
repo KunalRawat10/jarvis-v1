@@ -1,24 +1,44 @@
 """
-Conversation summarizer.
+Conversation Summarizer
 
-For now, this is a placeholder implementation.
-Later it will use Gemini to generate intelligent summaries.
+Creates compact summaries of long conversations.
 """
+
+from core.ai.service import ai_service
+from core.logger import logger
 
 
 class ConversationSummarizer:
 
-    def summarize(self, messages: list[dict]) -> str:
+    def summarize(
+        self,
+        conversation: str,
+    ) -> str:
+        """
+        Summarize a conversation.
+        """
 
-        if not messages:
-            return ""
+        prompt = f"""
+Summarize the following conversation.
 
-        summary = []
+Requirements:
 
-        for message in messages:
+- Keep important facts.
+- Keep user preferences.
+- Keep ongoing projects.
+- Keep goals.
+- Maximum 150 words.
 
-            role = "User" if message["role"] == "user" else "Jarvis"
+Conversation:
 
-            summary.append(f"{role}: {message['content']}")
+{conversation}
+"""
 
-        return "\n".join(summary)
+        logger.info(
+            "Generating conversation summary..."
+        )
+
+        return ai_service.chat(prompt)
+
+
+summarizer = ConversationSummarizer()

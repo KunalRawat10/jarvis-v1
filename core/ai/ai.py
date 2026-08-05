@@ -1,34 +1,26 @@
-from google import genai
-
-from config.settings import (
-    API_KEY,
-    MODEL_NAME,
-)
-
 from core.ai.context import context
+from core.ai.service import ai_service
 from core.logger import logger
 from core.memory.manager import memory_manager
-
-# ---------------------------------------------------------
-# Create Gemini client once when the application starts
-# ---------------------------------------------------------
-client = genai.Client(api_key=API_KEY)
 
 
 def ask_ai(user_prompt: str) -> str:
     """
-    Send a prompt to Gemini and return the response.
+    Send a prompt to the configured AI provider
+    and return the response.
     """
 
     # ---------------------------------------------
-    # Add the user's message to conversation history
+    # Add user message to conversation history
     # ---------------------------------------------
     context.add_user(user_prompt)
 
     # ---------------------------------------------
     # Retrieve relevant long-term memories
     # ---------------------------------------------
-    memory_context = memory_manager.retrieve_context(user_prompt)
+    memory_context = memory_manager.retrieve_context(
+        user_prompt
+    )
 
     # ---------------------------------------------
     # Build conversation prompt
@@ -36,7 +28,7 @@ def ask_ai(user_prompt: str) -> str:
     conversation_prompt = context.build_prompt()
 
     # ---------------------------------------------
-    # Final prompt sent to Gemini
+    # Final prompt
     # ---------------------------------------------
     if memory_context:
 
@@ -56,79 +48,76 @@ Current Conversation:
 
         full_prompt = conversation_prompt
 
-    logger.info("Sending request to Gemini...")
+    logger.info("Sending request to AI Service...")
 
     try:
 
-        response = client.models.generate_content(
-            model=MODEL_NAME,
-            contents=full_prompt,
+        reply = ai_service.chat(full_prompt)
+
+        logger.info("AI response received successfully.")
+
+        # ---------------------------------------------
+        # Save assistant response
+        # ---------------------------------------------
+        context.add_assistant(reply)
+
+        # ---------------------------------------------
+        # Update long-term memory
+        # ---------------------------------------------
+        memory_manager.process_conversation(
+            user_prompt,
+            reply,
         )
 
-        if response.text:
-
-            logger.info("Gemini response received successfully.")
-
-            reply = response.text.strip()
-
-            # ---------------------------------------------
-            # Save assistant reply in short-term context
-            # ---------------------------------------------
-            context.add_assistant(reply)
-
-            # ---------------------------------------------
-            # Update long-term memory
-            # ---------------------------------------------
-            memory_manager.process_conversation(
-                user_prompt,
-                reply,
-            )
-
-            return reply
-
-        logger.warning("Gemini returned an empty response.")
-
-        return (
-            "I'm sorry, I couldn't generate a response."
-        )
+        return reply
 
     except Exception as e:
 
         error = str(e)
 
-        # ---------------------------------------------
-        # API quota exceeded
-        # ---------------------------------------------
         if (
             "429" in error
             or "RESOURCE_EXHAUSTED" in error
             or "quota" in error.lower()
         ):
 
-            logger.warning("Gemini API quota exceeded.")
-
-            return (
-                "I've reached my Gemini API quota. "
-                "Please wait a little while before trying again."
+            logger.warning(
+                "AI provider quota exceeded."
             )
 
-        logger.exception(f"Gemini Error: {e}")
+            return (
+                "I've reached my AI provider quota. "
+                "Please try again later or switch "
+                "to the mock provider."
+            )
+
+        logger.exception(
+            f"AI Service Error: {e}"
+        )
 
         return (
-            "Sorry, I couldn't contact Gemini right now."
+            "Sorry, I couldn't contact the AI "
+            "provider right now."
         )
 
 
 # ---------------------------------------------------------
 # Test Module
 # ---------------------------------------------------------
+
 if __name__ == "__main__":
 
     while True:
 
         prompt = input("\nYou: ")
 
-        if prompt.lower() in ["exit", "quit"]:
+        if prompt.lower() in [
+            "exit",
+            "quit",
+        ]:
             break
 
-        print("\nJarvis:", ask_ai(prompt))
+        print(
+            "\nJarvis:",
+            ask_ai(prompt),
+        )

@@ -1,18 +1,34 @@
-from core.commands import execute_command
+"""
+Jarvis Router
+
+Routes requests to registered skills.
+"""
+
+from core.skills.manager import skill_manager
+from core.skills.launcher import LauncherSkill
+
+
+# ---------------------------------------------------------
+# Register Skills
+# ---------------------------------------------------------
+
+skill_manager.register(
+    LauncherSkill()
+)
 
 
 def handle_request(prompt):
     """
-    Decide how to handle the user's request.
+    Route the request through the Skill Manager.
 
     Returns:
         handled (bool)
-        response (str or None)
+        response (str | None)
     """
 
-    result = execute_command(prompt)
+    handled, response = skill_manager.handle(prompt)
 
-    if result:
-        return True, result
+    if handled:
+        return True, response
 
-    return False, None 
+    return False, None

@@ -1,9 +1,11 @@
 """
 Memory Storage
 
-Handles reading and writing Markdown files.
+Stores structured memories as JSON and exports
+clean Markdown for retrieval and inspection.
 """
 
+import json
 from pathlib import Path
 
 
@@ -36,82 +38,107 @@ class MemoryStorage:
                 exist_ok=True,
             )
 
-    def write(
+    def save_memory(
         self,
         category: str,
         filename: str,
-        content: str,
+        field: str,
+        value,
+    ):
+        """
+        Save or update one structured memory.
+        """
+
+        json_path = (
+            self.root
+            / category
+            / f"{filename}.json"
+        )
+
+        if json_path.exists():
+
+            data = json.loads(
+                json_path.read_text(
+                    encoding="utf-8"
+                )
+            )
+
+        else:
+
+            data = {}
+
+        data[field] = value
+
+        json_path.write_text(
+            json.dumps(
+                data,
+                indent=4,
+            ),
+            encoding="utf-8",
+        )
+
+        self._export_markdown(
+            category,
+            filename,
+            data,
+        )
+
+    def _export_markdown(
+        self,
+        category,
+        filename,
+        data,
     ):
 
-        path = self.root / category / f"{filename}.md"
-
-        # If the file doesn't exist, create it.
-        if not path.exists():
-
-            path.write_text(
-                content,
-                encoding="utf-8",
-            )
-            return
-
-        existing = path.read_text(
-            encoding="utf-8",
-        )
-
-        merged = self._merge_markdown(
-            existing,
-            content,
-        )
-
-        path.write_text(
-            merged,
-            encoding="utf-8",
-        )
-
-    def _merge_markdown(
-        self,
-        old: str,
-        new: str,
-    ) -> str:
-        """
-        Simple merge.
-
-        If the content is identical, keep one copy.
-        Otherwise append the new section.
-        """
-
-        if old.strip() == new.strip():
-            return old
-
-        return old.rstrip() + "\n\n---\n\n" + new.lstrip()
-
-    def read(
-        self,
-        category: str,
-        filename: str,
-    ) -> str:
-
-        path = self.root / category / f"{filename}.md"
-
-        if not path.exists():
-
-            return ""
-
-        return path.read_text(
-            encoding="utf-8",
-        )
-
-    def exists(
-        self,
-        category: str,
-        filename: str,
-    ) -> bool:
-
-        return (
+        md_path = (
             self.root
             / category
             / f"{filename}.md"
-        ).exists()
+        )
+
+        lines = [
+            f"# {category.title()}",
+            "",
+        ]
+
+        for key, value in data.items():
+
+            heading = (
+                key.replace("_", " ")
+                .title()
+            )
+
+            lines.append(
+                f"## {heading}"
+            )
+
+            lines.append(str(value))
+
+            lines.append("")
+
+        md_path.write_text(
+            "\n".join(lines),
+            encoding="utf-8",
+        )
+
+    def read(
+        self,
+        category,
+        filename,
+    ):
+
+        md_path = (
+            self.root
+            / category
+            / f"{filename}.md"
+        )
+
+        if not md_path.exists():
+            return ""
+
+        return md_path.read_text(
+            encoding="utf-8"
+        )
 
 
 storage = MemoryStorage()

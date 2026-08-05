@@ -1,11 +1,18 @@
-from core.ai.summarizer import ConversationSummarizer
+from core.ai.summarizer import summarizer
 
-messages = [
-    {"role": "user", "content": "Hello"},
-    {"role": "assistant", "content": "Hi!"},
-    {"role": "user", "content": "My name is Kunal."},
-]
+conversation = """
+User: My name is Kunal.
+Jarvis: Nice to meet you.
 
-summarizer = ConversationSummarizer()
+User: I am building Jarvis.
+Jarvis: That's a great project.
 
-print(summarizer.summarize(messages))
+User: My favorite programming language is Python.
+Jarvis: I'll remember that.
+"""
+
+print(
+    summarizer.summarize(
+        conversation
+    )
+)

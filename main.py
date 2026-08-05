@@ -1,75 +1,126 @@
-from core.ai import ask_ai
-from core.speech import speak
+"""
+Jarvis Main Entry Point
+"""
+
+from config.settings import INPUT_AUDIO
+from core.ai.ai import ask_ai
 from core.audio.recorder import record_audio
-from core.transcriber import transcribe
-from core.router import handle_request
 from core.logger import logger
+from core.router import handle_request
+from core.speech.engine import speak
+from core.transcriber import transcribe
 
-print("=" * 50)
-print("🤖 Jarvis v1.0.1")
-print("Say 'exit' or 'quit' to close Jarvis.")
-print("=" * 50)
 
-logger.info("Jarvis started.")
+def should_exit(text: str) -> bool:
+    """
+    Returns True if the user wants to exit.
+    """
 
-while True:
+    if not text:
+        return False
 
-    try:
+    text = text.lower().strip()
 
-        audio_file = record_audio()
+    # Remove punctuation
+    for ch in ".!,?;:":
+        text = text.replace(ch, "")
 
-        prompt = transcribe(audio_file)
+    exit_commands = [
+        "quit",
+        "exit",
+        "bye",
+        "goodbye",
+        "stop",
+        "shutdown",
+        "terminate",
+        "close",
+        "close jarvis",
+    ]
 
-        if not prompt:
-            logger.warning("No speech detected.")
-            continue
+    return any(cmd in text for cmd in exit_commands)
 
-        print(f"\nYou: {prompt}")
 
-        logger.info(f"User: {prompt}")
+def main():
 
-        if prompt.lower() in [
-            "exit",
-            "quit",
-            "bye",
-            "goodbye",
-            "stop",
-        ]:
+    print("=" * 50)
+    print("🤖 Jarvis v1.0.1")
+    print("Say 'exit' or 'quit' to close Jarvis.")
+    print("=" * 50)
 
-            speak("Goodbye! Have a great day.")
+    logger.info("Jarvis started.")
 
-            logger.info("Jarvis terminated by user.")
+    while True:
+
+        try:
+
+            # -------------------------
+            # Record
+            # -------------------------
+            audio_file = record_audio()
+
+            # -------------------------
+            # Transcribe
+            # -------------------------
+            user_prompt = transcribe(audio_file)
+
+            if not user_prompt:
+
+                logger.warning("No speech detected.")
+                continue
+
+            print(f"\nYou: {user_prompt}")
+
+            logger.info(f"User: {user_prompt}")
+
+            # -------------------------
+            # Exit
+            # -------------------------
+            if should_exit(user_prompt):
+
+                speak("Goodbye!")
+
+                logger.info("Jarvis terminated by user.")
+
+                break
+
+            # -------------------------
+            # Skills
+            # -------------------------
+            handled, reply = handle_request(
+                user_prompt
+            )
+
+            # -------------------------
+            # AI
+            # -------------------------
+            if not handled:
+
+                reply = ask_ai(
+                    user_prompt
+                )
+
+            speak(reply)
+
+        except KeyboardInterrupt:
+
+            print("\nStopping Jarvis...")
+
+            logger.info(
+                "KeyboardInterrupt received."
+            )
 
             break
 
-        handled, response = handle_request(prompt)
+        except Exception as e:
 
-        if handled:
+            logger.exception(e)
 
-            logger.info("Request handled by Router.")
+            print(
+                "\nUnexpected error:",
+                e,
+            )
 
-            speak(response)
 
-            continue
+if __name__ == "__main__":
 
-        reply = ask_ai(prompt)
-
-        speak(reply)
-
-    except KeyboardInterrupt:
-
-        print("\nStopping Jarvis...")
-
-        logger.info("KeyboardInterrupt received.")
-
-        speak("Goodbye!")
-
-        break
-
-    except Exception as e:
-
-        logger.exception(e)
-
-        print(f"\nUnexpected Error: {e}")
-
-        speak("Sorry, something went wrong.")
+    main()

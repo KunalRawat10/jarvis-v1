@@ -1,71 +1,72 @@
 """
 Memory Retriever
 
-Finds memories relevant to the current user prompt.
+Retrieves only memories that are relevant
+to the current user prompt.
 """
 
 from pathlib import Path
 
-MEMORY_ROOT = Path("memory")
+from core.memory.storage import MEMORY_ROOT
 
 
 class MemoryRetriever:
 
-    def retrieve(self, user_prompt: str) -> str:
-        """
-        Search all memory files and return only
-        memories related to the user's prompt.
-        """
+    def retrieve(
+        self,
+        prompt: str,
+    ) -> str:
 
-        prompt = user_prompt.lower()
+        prompt = prompt.lower()
 
-        matches = []
+        memories = []
 
-        for category in MEMORY_ROOT.iterdir():
+        keywords = set(prompt.split())
 
-            if not category.is_dir():
-                continue
+        for file in MEMORY_ROOT.rglob("*.md"):
 
-            for file in category.glob("*.md"):
+            try:
 
                 text = file.read_text(
                     encoding="utf-8"
                 )
 
-                if self._is_relevant(
-                    prompt,
-                    text.lower(),
-                    file.stem.lower(),
-                ):
-                    matches.append(text)
-
-        return "\n\n".join(matches)
-
-    def _is_relevant(
-        self,
-        prompt: str,
-        memory: str,
-        filename: str,
-    ) -> bool:
-        """
-        Very simple keyword matcher.
-        Later we'll replace this with embeddings.
-        """
-
-        words = prompt.split()
-
-        for word in words:
-
-            if len(word) < 3:
+            except Exception:
                 continue
 
-            if word in memory:
-                return True
+            score = 0
 
-            if word in filename:
-                return True
+            lower = text.lower()
 
-        return False
+            for word in keywords:
+
+                if len(word) < 3:
+                    continue
+
+                if word in lower:
+                    score += 1
+
+            if score > 0:
+
+                memories.append(
+                    (
+                        score,
+                        file,
+                        text,
+                    )
+                )
+
+        memories.sort(
+            key=lambda x: x[0],
+            reverse=True,
+        )
+
+        top = memories[:5]
+
+        return "\n\n".join(
+            memory[2]
+            for memory in top
+        )
 
 
 retriever = MemoryRetriever()

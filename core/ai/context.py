@@ -1,17 +1,32 @@
+"""
+Conversation Context
+
+Stores recent conversation history and
+automatically summarizes old conversations.
+"""
+
 from config.prompts import SYSTEM_PROMPT
+from core.ai.summarizer import summarizer
 from core.ai.token_manager import TokenManager
 
 
 class ConversationContext:
-    """
-    Stores the conversation history and prepares it for Gemini.
-    """
 
     def __init__(self):
-        self.messages = []
-        self.token_manager = TokenManager(max_chars=6000)
 
-    def add_user(self, text: str):
+        self.messages = []
+
+        self.summary = ""
+
+        self.token_manager = TokenManager(
+            max_chars=6000
+        )
+
+    def add_user(
+        self,
+        text: str,
+    ):
+
         self.messages.append(
             {
                 "role": "user",
@@ -19,9 +34,13 @@ class ConversationContext:
             }
         )
 
-        self.messages = self.token_manager.trim(self.messages)
+        self._compress()
 
-    def add_assistant(self, text: str):
+    def add_assistant(
+        self,
+        text: str,
+    ):
+
         self.messages.append(
             {
                 "role": "assistant",
@@ -29,32 +48,79 @@ class ConversationContext:
             }
         )
 
-        self.messages = self.token_manager.trim(self.messages)
+        self._compress()
 
     def clear(self):
+
         self.messages.clear()
 
-    def build_prompt(self) -> str:
-        """
-        Build the prompt from the current conversation.
-        """
+        self.summary = ""
+
+    def build_prompt(self):
 
         prompt = SYSTEM_PROMPT + "\n\n"
 
+        if self.summary:
+
+            prompt += (
+                "Conversation Summary:\n"
+            )
+
+            prompt += self.summary
+
+            prompt += "\n\n"
+
         for msg in self.messages:
 
-            role = "User" if msg["role"] == "user" else "Jarvis"
+            role = (
+                "User"
+                if msg["role"] == "user"
+                else "Jarvis"
+            )
 
-            prompt += f"{role}: {msg['content']}\n"
+            prompt += (
+                f"{role}: "
+                f"{msg['content']}\n"
+            )
 
         return prompt.strip()
 
     def get_history(self):
-        """
-        Return structured conversation history.
-        """
 
         return self.messages.copy()
+
+    def _compress(self):
+        """
+        Automatically summarize old messages.
+        """
+
+        self.messages = self.token_manager.trim(
+            self.messages
+        )
+
+        if len(self.messages) < 20:
+            return
+
+        conversation = ""
+
+        for msg in self.messages[:10]:
+
+            role = (
+                "User"
+                if msg["role"] == "user"
+                else "Jarvis"
+            )
+
+            conversation += (
+                f"{role}: "
+                f"{msg['content']}\n"
+            )
+
+        self.summary = summarizer.summarize(
+            conversation
+        )
+
+        self.messages = self.messages[10:]
 
 
 context = ConversationContext()

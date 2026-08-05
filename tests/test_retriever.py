@@ -1,7 +1,27 @@
 from core.memory.retriever import retriever
 
-print(
-    retriever.retrieve(
-        "What do you know about me?"
+queries = [
+
+    "python",
+
+    "editor",
+
+    "jarvis",
+
+    "learning",
+
+]
+
+for query in queries:
+
+    print("=" * 50)
+
+    print(query)
+
+    print()
+
+    print(
+        retriever.retrieve(query)
     )
-)
+
+    print()
