@@ -22,7 +22,20 @@ class MemoryExtractor:
                 "filename": "user",
                 "field": "name",
                 "patterns": [
-                    r"my name is\s+([a-zA-Z ]+)$",
+                    r"(?:remember\s+)?my name is\s+(.+)",
+                ],
+            },
+
+            # ---------------------------------
+            # Birthday
+            # ---------------------------------
+
+            {
+                "category": "profile",
+                "filename": "user",
+                "field": "birthday",
+                "patterns": [
+                    r"(?:remember\s+)?my birthday is\s+(.+)",
                 ],
             },
 
@@ -35,10 +48,8 @@ class MemoryExtractor:
                 "filename": "preferences",
                 "field": "favorite_editor",
                 "patterns": [
-                    r"my favorite editor is\s+(.+)",
+                    r"(?:remember\s+)?my favorite editor is\s+(.+)",
                     r"favorite editor is\s+(.+)",
-                    r"i use\s+(.+?)\s+as my editor",
-                    r"i code in\s+(.+)",
                 ],
             },
 
@@ -51,15 +62,42 @@ class MemoryExtractor:
                 "filename": "preferences",
                 "field": "favorite_programming_language",
                 "patterns": [
-                    r"my favorite programming language is\s+(.+)",
+                    r"(?:remember\s+)?my favorite programming language is\s+(.+)",
                     r"favorite programming language is\s+(.+)",
-                    r"programming language is\s+(.+)",
-                    r"i mainly use\s+(.+)",
                 ],
             },
 
             # ---------------------------------
-            # Project
+            # Likes
+            # ---------------------------------
+
+            {
+                "category": "preferences",
+                "filename": "preferences",
+                "field": "likes",
+                "patterns": [
+                    r"(?:remember\s+)?i like\s+(.+)",
+                    r"(?:remember\s+)?i love\s+(.+)",
+                    r"(?:remember\s+)?i enjoy\s+(.+)",
+                ],
+            },
+
+            # ---------------------------------
+            # Dislikes
+            # ---------------------------------
+
+            {
+                "category": "preferences",
+                "filename": "preferences",
+                "field": "dislikes",
+                "patterns": [
+                    r"(?:remember\s+)?i dislike\s+(.+)",
+                    r"(?:remember\s+)?i hate\s+(.+)",
+                ],
+            },
+
+            # ---------------------------------
+            # Projects
             # ---------------------------------
 
             {
@@ -67,9 +105,9 @@ class MemoryExtractor:
                 "filename": "project",
                 "field": "building",
                 "patterns": [
-                    r"i am building\s+(.+)",
-                    r"i'm building\s+(.+)",
-                    r"working on\s+(.+)",
+                    r"(?:remember\s+)?i am building\s+(.+)",
+                    r"(?:remember\s+)?i'm building\s+(.+)",
+                    r"(?:remember\s+)?working on\s+(.+)",
                 ],
             },
 
@@ -82,12 +120,12 @@ class MemoryExtractor:
                 "filename": "learning",
                 "field": "topic",
                 "patterns": [
-                    r"i am learning\s+(.+)",
-                    r"i'm learning\s+(.+)",
-                    r"learning\s+(.+)",
-                    r"studying\s+(.+)",
+                    r"(?:remember\s+)?i am learning\s+(.+)",
+                    r"(?:remember\s+)?i'm learning\s+(.+)",
+                    r"(?:remember\s+)?learning\s+(.+)",
                 ],
             },
+
         ]
 
     def extract(self, text: str):
@@ -116,7 +154,6 @@ class MemoryExtractor:
                         }
                     )
 
-                    # Stop checking more patterns for this rule
                     break
 
         return memories

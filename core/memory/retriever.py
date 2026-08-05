@@ -1,13 +1,13 @@
 """
-Memory Retriever
+Hybrid Memory Retriever
 
-Retrieves only memories that are relevant
-to the current user prompt.
+Combines semantic vector search
+and keyword matching.
 """
 
-from pathlib import Path
+import re
 
-from core.memory.storage import MEMORY_ROOT
+from core.memory.vector_index import vector_index
 
 
 class MemoryRetriever:
@@ -19,53 +19,106 @@ class MemoryRetriever:
 
         prompt = prompt.lower()
 
-        memories = []
+        keywords = {
 
-        keywords = set(prompt.split())
+            word
 
-        for file in MEMORY_ROOT.rglob("*.md"):
+            for word in re.findall(
+                r"[a-zA-Z]+",
+                prompt,
+            )
 
-            try:
+            if len(word) > 2
 
-                text = file.read_text(
-                    encoding="utf-8"
-                )
+        }
 
-            except Exception:
-                continue
+        semantic_results = vector_index.search(
+            prompt,
+            top_k=10,
+        )
 
-            score = 0
+        combined = []
+
+        for semantic_score, entry in semantic_results:
+
+            text = entry["text"]
 
             lower = text.lower()
 
+            keyword_score = 0
+
+            # ------------------------
+            # Keyword Match
+            # ------------------------
+
             for word in keywords:
 
-                if len(word) < 3:
-                    continue
-
                 if word in lower:
-                    score += 1
 
-            if score > 0:
+                    keyword_score += 2
 
-                memories.append(
-                    (
-                        score,
-                        file,
-                        text,
-                    )
+            # ------------------------
+            # Heading Match
+            # ------------------------
+
+            for line in lower.splitlines():
+
+                if line.startswith("##"):
+
+                    for word in keywords:
+
+                        if word in line:
+
+                            keyword_score += 5
+
+            # ------------------------
+            # Filename Match
+            # ------------------------
+
+            filename = entry["path"].lower()
+
+            for word in keywords:
+
+                if word in filename:
+
+                    keyword_score += 8
+
+            final_score = (
+
+                keyword_score
+
+                +
+
+                semantic_score * 10
+
+            )
+
+            combined.append(
+
+                (
+
+                    final_score,
+
+                    text,
+
                 )
 
-        memories.sort(
-            key=lambda x: x[0],
+            )
+
+        combined.sort(
+
             reverse=True,
+
+            key=lambda x: x[0],
+
         )
 
-        top = memories[:5]
-
         return "\n\n".join(
-            memory[2]
-            for memory in top
+
+            text
+
+            for _, text in combined[:3]
+
         )
 
 

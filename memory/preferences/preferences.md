@@ -1,4 +1,7 @@
 # Preferences
 
 ## Favorite Editor
-vs cold.
+vs code
+
+## Likes
+coffee

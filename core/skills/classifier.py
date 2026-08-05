@@ -14,71 +14,121 @@ class IntentClassifier:
 
         self.rules = {
 
+            # ---------------------------------
+            # Launcher
+            # ---------------------------------
+
             Intent.LAUNCHER: {
 
-                "open": 1,
-                "launch": 2,
-                "start": 1,
-                "run": 1,
+                "open": 3,
+                "launch": 3,
+                "start": 2,
+                "run": 2,
 
             },
 
+            # ---------------------------------
+            # Browser
+            # ---------------------------------
+
             Intent.BROWSER: {
 
+                "search": 3,
                 "google": 3,
                 "youtube": 3,
                 "github": 3,
                 "website": 2,
                 "browse": 2,
-                "search": 2,
+                "stackoverflow": 3,
+                "reddit": 3,
 
             },
+
+            # ---------------------------------
+            # Memory
+            # ---------------------------------
 
             Intent.MEMORY: {
 
-                "remember": 3,
-                "forget": 3,
+                "remember": 5,
+                "forget": 5,
+
+                "what do you know": 5,
+                "what have you remembered": 5,
+
+                "tell me about me": 5,
+
+                "who am i": 5,
+
                 "my name": 3,
+
                 "favorite": 2,
-                "who am i": 3,
+
+                "preference": 3,
+                "preferences": 3,
+
+                "project": 3,
+                "projects": 3,
+
+                "birthday": 3,
 
             },
+
+            # ---------------------------------
+            # Calculator
+            # ---------------------------------
 
             Intent.CALCULATOR: {
 
-                "calculate": 3,
-                "plus": 2,
-                "minus": 2,
-                "multiply": 2,
-                "divide": 2,
-                "+": 2,
-                "-": 2,
-                "*": 2,
-                "/": 2,
+                "calculate": 5,
+
+                "plus": 3,
+                "minus": 3,
+                "multiply": 3,
+                "multiplied": 3,
+                "times": 3,
+                "divide": 3,
+                "divided": 3,
+
+                "+": 3,
+                "-": 3,
+                "*": 3,
+                "/": 3,
 
             },
+
+            # ---------------------------------
+            # Filesystem
+            # ---------------------------------
 
             Intent.FILESYSTEM: {
 
                 "file": 3,
                 "folder": 3,
                 "directory": 3,
-                "rename": 2,
-                "delete": 2,
+                "rename": 3,
+                "delete": 3,
+                "copy": 3,
+                "move": 3,
 
             },
 
         }
 
-    def classify(self, text: str) -> Intent:
+    def classify(
+        self,
+        text: str,
+    ) -> Intent:
 
         text = text.lower().strip()
 
-        scores = {}
+        scores = {
 
-        for intent in self.rules:
+            intent: 0
 
-            scores[intent] = 0
+            for intent in self.rules
+
+        }
 
         for intent, keywords in self.rules.items():
 

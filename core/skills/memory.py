@@ -1,11 +1,12 @@
 """
 Memory Skill
 
-Allows the user to interact with
-Jarvis's long-term memory.
+Answers questions using
+Jarvis's structured fact memory.
 """
 
-from core.memory.manager import memory_manager
+from core.memory.fact_formatter import fact_formatter
+from core.memory.fact_retriever import fact_retriever
 from core.skills.base import Skill
 from core.skills.intents import Intent
 
@@ -13,110 +14,31 @@ from core.skills.intents import Intent
 class MemorySkill(Skill):
 
     @property
-    def name(self) -> str:
+    def name(self):
         return "memory"
 
     @property
-    def intent(self) -> Intent:
+    def intent(self):
         return Intent.MEMORY
 
     def handle(
         self,
         prompt: str,
-    ) -> str | None:
+    ):
 
-        text = prompt.lower()
+        fact = fact_retriever.retrieve(
+            prompt
+        )
 
-        # ---------------------------------
-        # Everything
-        # ---------------------------------
-
-        if (
-            "what do you know" in text
-            or "what have you remembered" in text
-            or "tell me about me" in text
-        ):
-
-            memory = memory_manager.get_all_memory()
-
-            if not memory.strip():
-
-                return (
-                    "I don't know anything about you yet."
-                )
+        if not fact:
 
             return (
-                "Here's what I know about you:\n\n"
-                + memory
+                "I couldn't find anything about that."
             )
 
-        # ---------------------------------
-        # Preferences
-        # ---------------------------------
-
-        if "preference" in text:
-
-            memory = memory_manager.retrieve_context(
-                "preferences"
-            )
-
-            if memory:
-
-                return (
-                    "Here are your preferences:\n\n"
-                    + memory
-                )
-
-            return (
-                "I couldn't find any stored preferences."
-            )
-
-        # ---------------------------------
-        # Projects
-        # ---------------------------------
-
-        if "project" in text:
-
-            memory = memory_manager.retrieve_context(
-                "projects"
-            )
-
-            if memory:
-
-                return (
-                    "Here are your projects:\n\n"
-                    + memory
-                )
-
-            return (
-                "I couldn't find any stored projects."
-            )
-
-        # ---------------------------------
-        # Profile
-        # ---------------------------------
-
-        if (
-            "profile" in text
-            or "who am i" in text
-        ):
-
-            memory = memory_manager.retrieve_context(
-                "profile"
-            )
-
-            if memory:
-
-                return (
-                    "Here's your profile:\n\n"
-                    + memory
-                )
-
-            return (
-                "I couldn't find any stored profile information."
-            )
-
-        return None
+        return fact_formatter.format(
+            fact
+        )
 
 
 memory_skill = MemorySkill()
