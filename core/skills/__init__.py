@@ -9,9 +9,10 @@ from core.skills.registry import registry
 from core.skills.launcher import launcher_skill
 from core.skills.browser import browser_skill
 from core.skills.calculator import calculator_skill
-
+from core.skills.filesystem import filesystem_skill
 
 
 registry.register(launcher_skill)
 registry.register(browser_skill)
 registry.register(calculator_skill)
+registry.register(filesystem_skill)
