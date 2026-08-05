@@ -56,6 +56,13 @@ class SkillRegistry:
 
         return skill.handle(prompt)
 
+    def all_skills(self) -> list[Skill]:
+        """
+        Return every registered skill.
+        """
+
+        return list(self._skills.values())
+
     def list_skills(
         self,
     ) -> list[str]:
