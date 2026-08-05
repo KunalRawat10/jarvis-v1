@@ -36,7 +36,7 @@ class ConversationContext:
 
     def build_prompt(self) -> str:
         """
-        Backwards-compatible prompt builder.
+        Build the prompt from the current conversation.
         """
 
         prompt = SYSTEM_PROMPT + "\n\n"
@@ -51,7 +51,7 @@ class ConversationContext:
 
     def get_history(self):
         """
-        Returns structured conversation history.
+        Return structured conversation history.
         """
 
         return self.messages.copy()
