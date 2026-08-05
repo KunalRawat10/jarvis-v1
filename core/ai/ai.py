@@ -5,7 +5,7 @@ from config.settings import (
     MODEL_NAME,
 )
 
-from config.prompts import SYSTEM_PROMPT
+from core.ai.context import context
 from core.logger import logger
 
 # ---------------------------------------------------------
@@ -19,39 +19,53 @@ def ask_ai(user_prompt: str) -> str:
     Send a prompt to Gemini and return the response.
     """
 
-    full_prompt = f"""
-{SYSTEM_PROMPT}
+    # Add the user's message to the conversation history
+    context.add_user(user_prompt)
 
-User:
-{user_prompt}
-"""
+    # Build the full prompt with conversation history
+    full_prompt = context.build_prompt()
 
     logger.info("Sending request to Gemini...")
 
     try:
+
         response = client.models.generate_content(
             model=MODEL_NAME,
             contents=full_prompt,
         )
 
         if response.text:
+
             logger.info("Gemini response received successfully.")
-            return response.text.strip()
+
+            reply = response.text.strip()
+
+            # Save Jarvis's reply to the conversation history
+            context.add_assistant(reply)
+
+            return reply
 
         logger.warning("Gemini returned an empty response.")
-        return "I'm sorry, I couldn't generate a response."
+
+        return (
+            "I'm sorry, I couldn't generate a response."
+        )
 
     except Exception as e:
 
         error = str(e)
 
+        # -------------------------------------------------
         # API quota exceeded
+        # -------------------------------------------------
         if (
             "429" in error
             or "RESOURCE_EXHAUSTED" in error
             or "quota" in error.lower()
         ):
+
             logger.warning("Gemini API quota exceeded.")
+
             return (
                 "I've reached my Gemini API quota. "
                 "Please wait a little while before trying again."
@@ -59,7 +73,9 @@ User:
 
         logger.exception(f"Gemini Error: {e}")
 
-        return "Sorry, I couldn't contact Gemini right now."
+        return (
+            "Sorry, I couldn't contact Gemini right now."
+        )
 
 
 # ---------------------------------------------------------
