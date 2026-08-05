@@ -1,8 +1,30 @@
 import os
 
 # ==========================================================
-# GEMINI SETTINGS
+# APPLICATION
 # ==========================================================
+
+APP_NAME = "Jarvis"
+
+VERSION = "1.1.0"
+
+DEBUG = True
+
+
+# ==========================================================
+# AI SETTINGS
+# ==========================================================
+
+# Available:
+#   gemini
+#   mock
+#
+# Future:
+#   openai
+#   claude
+#   ollama
+#
+AI_PROVIDER = "mock"
 
 API_KEY = os.getenv("GEMINI_API_KEY")
 
@@ -39,6 +61,8 @@ AUDIO_DTYPE = "int16"
 
 VOICE = "en-US-ChristopherNeural"
 
+TTS_VOICE = "en-US-AriaNeural"
+
 SPEECH_RATE = 175
 
 
@@ -52,6 +76,8 @@ INPUT_AUDIO = f"{CACHE_FOLDER}/input.wav"
 
 OUTPUT_AUDIO = f"{CACHE_FOLDER}/speech.mp3"
 
+SPEECH_FILE = OUTPUT_AUDIO
+
 
 # ==========================================================
 # LOGGING
@@ -62,22 +88,3 @@ LOG_FOLDER = "logs"
 LOG_FILE = f"{LOG_FOLDER}/jarvis.log"
 
 LOG_LEVEL = "INFO"
-
-
-# ==========================================================
-# APPLICATION
-# ==========================================================
-
-APP_NAME = "Jarvis"
-
-VERSION = "1.0.0"
-
-DEBUG = True
-
-# -------------------------
-# Speech
-# -------------------------
-
-TTS_VOICE = "en-US-AriaNeural"
-
-SPEECH_FILE = "cache/speech.mp3"

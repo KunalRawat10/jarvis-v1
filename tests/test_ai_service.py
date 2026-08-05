@@ -1,7 +1,21 @@
 from core.ai.service import ai_service
 
-reply = ai_service.chat(
-    "Say hello in one sentence."
+ai_service.set_provider("mock")
+
+print(
+    ai_service.chat(
+        "Hello"
+    )
 )
 
-print(reply)
+print(
+    ai_service.chat(
+        "What is my name?"
+    )
+)
+
+print(
+    ai_service.chat(
+        "Tell me about Jarvis."
+    )
+)

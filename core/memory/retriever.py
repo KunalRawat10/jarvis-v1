@@ -1,7 +1,7 @@
 """
 Memory Retriever
 
-Retrieves only the memories relevant to the user's prompt.
+Finds memories relevant to the current user prompt.
 """
 
 from pathlib import Path
@@ -13,119 +13,59 @@ class MemoryRetriever:
 
     def retrieve(self, user_prompt: str) -> str:
         """
-        Search the memory folder and return only
-        the relevant memories.
+        Search all memory files and return only
+        memories related to the user's prompt.
         """
 
         prompt = user_prompt.lower()
 
-        memories = []
+        matches = []
 
-        category_keywords = {
-            "profile": [
-                "name",
-                "age",
-                "who am i",
-                "birthday",
-                "live",
-            ],
+        for category in MEMORY_ROOT.iterdir():
 
-            "preferences": [
-                "favorite",
-                "prefer",
-                "like",
-                "editor",
-                "language",
-                "food",
-                "music",
-            ],
-
-            "projects": [
-                "project",
-                "jarvis",
-                "build",
-                "working",
-                "develop",
-                "code",
-            ],
-
-            "knowledge": [
-                "remember",
-                "know",
-                "knowledge",
-            ],
-
-            "daily": [
-                "today",
-                "yesterday",
-                "meeting",
-                "task",
-            ],
-        }
-
-        selected_categories = set()
-
-        for category, keywords in category_keywords.items():
-
-            if any(word in prompt for word in keywords):
-                selected_categories.add(category)
-
-        # If nothing matches, don't waste tokens
-        if not selected_categories:
-            return ""
-
-        for category in selected_categories:
-
-            folder = MEMORY_ROOT / category
-
-            if not folder.exists():
+            if not category.is_dir():
                 continue
 
-            for file in folder.glob("*.md"):
+            for file in category.glob("*.md"):
 
-                try:
-                    content = file.read_text(encoding="utf-8")
+                text = file.read_text(
+                    encoding="utf-8"
+                )
 
-                    filename = file.stem.replace("_", " ").lower()
+                if self._is_relevant(
+                    prompt,
+                    text.lower(),
+                    file.stem.lower(),
+                ):
+                    matches.append(text)
 
-                    # Score relevance
-                    score = 0
+        return "\n\n".join(matches)
 
-                    if filename in prompt:
-                        score += 5
+    def _is_relevant(
+        self,
+        prompt: str,
+        memory: str,
+        filename: str,
+    ) -> bool:
+        """
+        Very simple keyword matcher.
+        Later we'll replace this with embeddings.
+        """
 
-                    for word in prompt.split():
+        words = prompt.split()
 
-                        if len(word) < 3:
-                            continue
+        for word in words:
 
-                        if word in content.lower():
-                            score += 1
+            if len(word) < 3:
+                continue
 
-                    if score > 0:
-                        memories.append((score, content))
+            if word in memory:
+                return True
 
-                except Exception:
-                    continue
+            if word in filename:
+                return True
 
-        if not memories:
-            return ""
-
-        memories.sort(
-            key=lambda x: x[0],
-            reverse=True,
-        )
-
-        top_memories = memories[:5]
-
-        context = "Relevant Memory:\n\n"
-
-        for _, memory in top_memories:
-
-            context += memory
-            context += "\n\n"
-
-        return context.strip()
+        return False
 
 
 retriever = MemoryRetriever()
