@@ -9,6 +9,7 @@ from core.logger import logger
 from core.memory.middleware import memory_middleware
 from core.router import handle_request
 from core.speech.engine import speak
+from core.speech.normalizer import speech_normalizer
 from core.transcriber import transcribe
 
 
@@ -48,7 +49,6 @@ def main():
     print("Say 'exit' or 'quit' to close Jarvis.")
     print("=" * 50)
 
-
     logger.info("Jarvis started.")
 
     while True:
@@ -65,16 +65,37 @@ def main():
             # Speech to Text
             # -------------------------
 
-            user_prompt = transcribe(audio_file)
+            raw_prompt = transcribe(audio_file)
 
-            if not user_prompt:
+            if not raw_prompt:
 
                 logger.warning("No speech detected.")
                 continue
 
-            print(f"\nYou: {user_prompt}")
+            # -------------------------
+            # Speech Normalization
+            # -------------------------
 
-            logger.info(f"User: {user_prompt}")
+            user_prompt = speech_normalizer.normalize(
+                raw_prompt
+            )
+
+            print(f"\nRaw: {raw_prompt}")
+
+            if raw_prompt != user_prompt:
+
+                print(
+                    f"Normalized: {user_prompt}"
+                )
+
+            else:
+
+                print(f"You: {user_prompt}")
+
+            logger.info(f"Raw: {raw_prompt}")
+            logger.info(
+                f"Normalized: {user_prompt}"
+            )
 
             # -------------------------
             # Exit
@@ -84,7 +105,9 @@ def main():
 
                 speak("Goodbye!")
 
-                logger.info("Jarvis terminated by user.")
+                logger.info(
+                    "Jarvis terminated by user."
+                )
 
                 break
 

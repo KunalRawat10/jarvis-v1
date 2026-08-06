@@ -6,7 +6,6 @@ for the Filesystem Skill.
 """
 
 import os
-import re
 from pathlib import Path
 
 
@@ -50,84 +49,22 @@ class FilesystemManager:
 
         }
 
-    def open_folder(
+    # -------------------------------------------------
+    # Helpers
+    # -------------------------------------------------
+
+    def _get_folder(
         self,
         name: str,
-    ) -> str | None:
+    ) -> Path | None:
 
-        name = name.lower()
-
-        if name not in self.folders:
-
-            return None
-
-        for path in self.folders[name]:
+        for path in self.folders.get(name, []):
 
             if path.exists():
 
-                os.startfile(path)
+                return path
 
-                return f"Opening {name.title()}."
-
-        return f"{name.title()} folder not found."
-
-    def create_folder(
-        self,
-        name: str,
-    ) -> str:
-
-        desktop = None
-
-        for path in self.folders["desktop"]:
-
-            if path.exists():
-
-                desktop = path
-
-                break
-
-        if desktop is None:
-
-            return "Desktop folder not found."
-
-        folder = desktop / name
-
-        if folder.exists():
-
-            return f"Folder '{name}' already exists."
-
-        folder.mkdir()
-
-        return f"Created folder '{name}'."
-
-    def create_file(
-        self,
-        name: str,
-    ) -> str:
-
-        desktop = None
-
-        for path in self.folders["desktop"]:
-
-            if path.exists():
-
-                desktop = path
-
-                break
-
-        if desktop is None:
-
-            return "Desktop folder not found."
-
-        file = desktop / name
-
-        if file.exists():
-
-            return f"File '{name}' already exists."
-
-        file.touch()
-
-        return f"Created file '{name}'."
+        return None
 
     def _find_in_folders(
         self,
@@ -150,44 +87,106 @@ class FilesystemManager:
 
         return None
 
+    # -------------------------------------------------
+    # Open
+    # -------------------------------------------------
+
+    def open_folder(
+        self,
+        name: str,
+    ) -> str | None:
+
+        folder = self._get_folder(name)
+
+        if folder is None:
+
+            return f"{name.title()} folder not found."
+
+        os.startfile(folder)
+
+        return f"Opening {name.title()}."
+
+    # -------------------------------------------------
+    # Create Folder
+    # -------------------------------------------------
+
+    def create_folder(
+        self,
+        name: str,
+    ) -> str:
+
+        desktop = self._get_folder("desktop")
+
+        if desktop is None:
+
+            return "Desktop folder not found."
+
+        folder = desktop / name
+
+        if folder.exists():
+
+            return f"Folder '{name}' already exists."
+
+        folder.mkdir()
+
+        return f"Created folder '{name}'."
+
+    # -------------------------------------------------
+    # Create File
+    # -------------------------------------------------
+
+    def create_file(
+        self,
+        name: str,
+    ) -> str:
+
+        desktop = self._get_folder("desktop")
+
+        if desktop is None:
+
+            return "Desktop folder not found."
+
+        file = desktop / name
+
+        if file.exists():
+
+            return f"File '{name}' already exists."
+
+        file.touch()
+
+        return f"Created file '{name}'."
+
+    # -------------------------------------------------
+    # Rename
+    # -------------------------------------------------
+
     def rename(
         self,
         old_name: str,
         new_name: str,
     ) -> str:
 
-        print(f"[rename debug] old_name: {old_name}")
-        print(f"[rename debug] new_name: {new_name}")
-
-        source = self._find_in_folders(old_name)
+        source = self._find_in_folders(
+            old_name
+        )
 
         if source is None:
 
-            print("[rename debug] source found: False")
-            print(
-                f"[rename debug] return: "
-                f"Could not find '{old_name}'."
+            return (
+                f"Could not find "
+                f"'{old_name}'."
             )
 
-            return f"Could not find '{old_name}'."
-
-        print("[rename debug] source found: True")
-        print(f"[rename debug] source path: {source}")
-
-        destination = source.parent / new_name
-
-        print(f"[rename debug] destination path: {destination}")
+        destination = (
+            source.parent / new_name
+        )
 
         if destination.exists():
 
-            print(
-                f"[rename debug] return: "
-                f"'{new_name}' already exists."
+            return (
+                f"'{new_name}' "
+                f"already exists."
             )
-
-            return f"'{new_name}' already exists."
-
-        is_folder = source.is_dir()
 
         try:
 
@@ -195,25 +194,103 @@ class FilesystemManager:
 
         except OSError as error:
 
-            print(
-                f"[rename debug] return: "
-                f"Could not rename '{old_name}' "
-                f"to '{new_name}': {error}"
-            )
-
             return (
-                f"Could not rename '{old_name}' "
-                f"to '{new_name}': {error}"
+                f"Could not rename "
+                f"'{old_name}' "
+                f"to '{new_name}': "
+                f"{error}"
             )
 
-        kind = "folder" if is_folder else "file"
-
-        print(
-            f"[rename debug] return: "
-            f"Renamed {kind} '{old_name}' to '{new_name}'."
+        kind = (
+            "folder"
+            if source.is_dir()
+            else "file"
         )
 
-        return f"Renamed {kind} '{old_name}' to '{new_name}'."
+        return (
+            f"Renamed {kind} "
+            f"'{old_name}' "
+            f"to '{new_name}'."
+        )
+            # -------------------------------------------------
+    # Rename Parser
+    # -------------------------------------------------
+
+    def _parse_rename(
+        self,
+        prompt: str,
+    ) -> tuple[str, str] | None:
+        """
+        Parse rename commands.
+
+        Supports:
+
+        rename old.txt to new.txt
+        rename old.txt 2 new.txt
+        rename old.txt2new.txt
+        """
+
+        import re
+
+        prompt = prompt.strip()
+
+        # ---------------------------------
+        # Standard:
+        # rename hello.txt to app.txt
+        # rename hello.txt 2 app.txt
+        # ---------------------------------
+
+        match = re.search(
+
+            r"rename\s+(.+?)\s+(?:to|2)\s+(.+)",
+
+            prompt,
+
+            re.IGNORECASE,
+
+        )
+
+        if match:
+
+            return (
+
+                match.group(1).strip(),
+
+                match.group(2).strip(),
+
+            )
+
+        # ---------------------------------
+        # Whisper sometimes produces:
+        #
+        # rename hello.txt2app.txt
+        # ---------------------------------
+
+        match = re.search(
+
+            r"rename\s+(.+?\.[a-zA-Z0-9]+)2(.+\.[a-zA-Z0-9]+)",
+
+            prompt,
+
+            re.IGNORECASE,
+
+        )
+
+        if match:
+
+            return (
+
+                match.group(1).strip(),
+
+                match.group(2).strip(),
+
+            )
+
+        return None
+
+    # -------------------------------------------------
+    # Command Router
+    # -------------------------------------------------
 
     def handle(
         self,
@@ -222,9 +299,9 @@ class FilesystemManager:
 
         text = prompt.lower()
 
-        # -------------------------
-        # Open folders
-        # -------------------------
+        # ---------------------------------
+        # Open Folder
+        # ---------------------------------
 
         if "open" in text:
 
@@ -234,9 +311,9 @@ class FilesystemManager:
 
                     return self.open_folder(folder)
 
-        # -------------------------
-        # Create folder
-        # -------------------------
+        # ---------------------------------
+        # Create Folder
+        # ---------------------------------
 
         if text.startswith("create folder"):
 
@@ -248,9 +325,9 @@ class FilesystemManager:
 
             return self.create_folder(name)
 
-        # -------------------------
-        # Create file
-        # -------------------------
+        # ---------------------------------
+        # Create File
+        # ---------------------------------
 
         if text.startswith("create file"):
 
@@ -262,38 +339,31 @@ class FilesystemManager:
 
             return self.create_file(name)
 
-        # -------------------------
-        # Rename file or folder
-        # -------------------------
+        # ---------------------------------
+        # Rename
+        # ---------------------------------
 
         if "rename" in text:
 
-            print("PROMPT:", prompt)
-
-            match = re.search(
-                r"rename\s+(.+?)\s+(?:to|2)\s+(.+)",
-                prompt,
-                re.IGNORECASE,
+            parsed = self._parse_rename(
+                prompt
             )
 
-            print("MATCH:", match)
-
-            if not match:
+            if parsed is None:
 
                 return (
-                    "Usage: rename <name> to <new name>"
+                    "Usage: rename <old> to <new>"
                 )
 
-            old_name = match.group(1).strip()
-            new_name = match.group(2).strip()
+            old_name, new_name = parsed
 
-            if not old_name or not new_name:
+            return self.rename(
 
-                return (
-                    "Usage: rename <name> to <new name>"
-                )
+                old_name,
 
-            raise Exception("RENAME FUNCTION IS ABOUT TO BE CALLED")
+                new_name,
+
+            )
 
         return None
 

@@ -119,6 +119,26 @@ class IntentClassifier:
                 "pictures": 6,
 
             },
+
+            # ---------------------------------
+            # Notes
+            # ---------------------------------
+
+            Intent.NOTES: {
+
+                "note": 6,
+                "notes": 6,
+
+                "create note": 10,
+                "read note": 10,
+                "list notes": 10,
+
+                "write note": 10,
+                "append note": 10,
+                "delete note": 10,
+
+            },
+
         }
 
     def classify(
