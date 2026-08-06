@@ -1,0 +1,364 @@
+# Jarvis v1 — AI System
+
+## Purpose
+
+This document describes how Jarvis interacts with Large Language Models (LLMs), how AI providers are integrated, and how future AI capabilities should evolve.
+
+Jarvis is designed to be **AI-assisted**, not **AI-dependent**.
+
+Local execution is always preferred over invoking an LLM.
+
+---
+
+# Design Philosophy
+
+The AI system follows four principles.
+
+## 1. AI is the Final Fallback
+
+Jarvis should solve requests locally whenever possible.
+
+Examples:
+
+- Opening applications
+- Managing files
+- Creating notes
+- Performing calculations
+
+Only requests that require reasoning, explanation, generation, or general knowledge should reach an AI provider.
+
+---
+
+## 2. Provider Independence
+
+The rest of Jarvis should never depend on a specific AI provider.
+
+All providers communicate through one interface:
+
+```
+AIService
+```
+
+This allows providers to be replaced without affecting the rest of the project.
+
+---
+
+## 3. Context-Aware Responses
+
+Every AI request should include:
+
+- Relevant conversation history
+- Relevant semantic memory
+
+The language model should receive only the information necessary to answer the current request.
+
+---
+
+## 4. Extensibility
+
+The AI layer should support new providers without changing higher-level application code.
+
+---
+
+# Current Architecture
+
+```
+User Prompt
+      │
+      ▼
+Conversation Context
+      │
+      ▼
+Semantic Memory Retrieval
+      │
+      ▼
+Prompt Construction
+      │
+      ▼
+AIService
+      │
+      ▼
+Configured Provider
+      │
+      ▼
+Response
+```
+
+---
+
+# Components
+
+## Conversation Context
+
+Maintains recent conversation history.
+
+Responsibilities:
+
+- Store messages
+- Compress old conversations
+- Build prompts
+
+Conversation context is temporary.
+
+---
+
+## Semantic Memory
+
+Provides persistent user information.
+
+Examples:
+
+- Preferences
+- Projects
+- Personal facts
+
+Only relevant memories should be added to prompts.
+
+---
+
+## Prompt Construction
+
+Before contacting an AI provider, Jarvis combines:
+
+```
+Relevant Memory
+
++
+
+Conversation Context
+
+↓
+
+Final Prompt
+```
+
+This prompt is then sent to the configured provider.
+
+---
+
+## AIService
+
+AIService is the single interface used by the rest of the application.
+
+Responsibilities:
+
+- Select the configured provider
+- Send prompts
+- Return responses
+- Handle provider errors
+- Support provider switching
+
+No other subsystem should communicate directly with an AI provider.
+
+---
+
+# Current Providers
+
+## Gemini
+
+Primary cloud provider.
+
+Supports:
+
+- General reasoning
+- Coding
+- Conversation
+- Question answering
+
+---
+
+## Mock Provider
+
+Used during development.
+
+Allows testing without consuming API quota.
+
+---
+
+# Provider Selection
+
+The configured provider is determined through project configuration.
+
+The rest of the application should remain unaware of which provider is active.
+
+```
+Application
+
+↓
+
+AIService
+
+↓
+
+Configured Provider
+```
+
+---
+
+# Error Handling
+
+Typical failures include:
+
+- API quota exceeded
+- Network failures
+- Invalid responses
+- Authentication failures
+
+AIService should translate provider-specific errors into user-friendly responses.
+
+Higher-level code should not contain provider-specific error handling.
+
+---
+
+# Prompt Flow
+
+Current prompt construction follows this sequence:
+
+```
+System Prompt
+
+↓
+
+Conversation Summary
+
+↓
+
+Conversation History
+
+↓
+
+Relevant Long-Term Memory
+
+↓
+
+Current User Request
+
+↓
+
+AI Provider
+```
+
+This ordering should remain consistent unless a clear architectural improvement is identified.
+
+---
+
+# AI Usage Guidelines
+
+AI should be used for:
+
+- General reasoning
+- Coding assistance
+- Summarization
+- Explanations
+- Creative generation
+- Knowledge retrieval beyond local capabilities
+
+AI should not be used for deterministic local operations.
+
+---
+
+# Future Providers
+
+Planned providers include:
+
+- Local LLMs
+- OpenAI
+- Anthropic Claude
+- Ollama
+- LM Studio
+
+All providers must integrate through AIService.
+
+---
+
+# Future Enhancements
+
+Planned improvements include:
+
+- Automatic provider fallback
+- Provider benchmarking
+- Response caching
+- Streaming responses
+- Cost tracking
+- Token usage reporting
+- Context optimization
+- Local model selection
+
+These enhancements should extend the existing AI layer.
+
+---
+
+# Multi-Provider Routing
+
+Long-term, Jarvis should support selecting providers dynamically.
+
+Example:
+
+```
+Simple Question
+
+↓
+
+Small Local Model
+
+-----------------------
+
+Complex Coding Task
+
+↓
+
+Gemini
+
+-----------------------
+
+Offline Mode
+
+↓
+
+Local LLM
+```
+
+Provider selection should remain transparent to the rest of the application.
+
+---
+
+# Multi-Agent Architecture
+
+Future versions of Jarvis may introduce specialized AI agents.
+
+Examples include:
+
+- Planner Agent
+- Coding Agent
+- Research Agent
+- Browser Agent
+- Memory Agent
+
+The primary assistant should coordinate these agents while preserving a single user-facing interface.
+
+The multi-agent system should build upon the existing AIService abstraction rather than replacing it.
+
+---
+
+# Architectural Rules
+
+Never allow:
+
+- Direct provider access outside AIService
+- Provider-specific logic in skills
+- Duplicate AI pipelines
+- Hardcoded provider implementations
+
+Always:
+
+- Extend AIService
+- Preserve provider abstraction
+- Maintain local-first execution
+
+---
+
+# Long-Term Vision
+
+The AI system should evolve into a flexible orchestration layer capable of selecting the most appropriate model, provider, or specialized agent for each task while maintaining a consistent interface for the rest of Jarvis.
+
+The goal is to make AI a modular component of Jarvis rather than the center of its architecture.

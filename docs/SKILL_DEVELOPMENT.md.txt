@@ -1,0 +1,437 @@
+# Jarvis v1 — Skill Development Guide
+
+## Purpose
+
+This document describes the standard process for creating, extending, and maintaining skills in Jarvis.
+
+Every new capability should follow this guide to ensure the project remains modular, consistent, and easy to maintain.
+
+---
+
+# What is a Skill?
+
+A skill is a module responsible for handling one category of user requests.
+
+Examples:
+
+- Launcher
+- Browser
+- Calculator
+- Filesystem
+- Notes
+
+A skill should only decide **how** to interpret a request.
+
+It should **not** contain complex business logic.
+
+---
+
+# Skill Architecture
+
+Every skill follows the same structure.
+
+```
+User Request
+      │
+      ▼
+Intent Classifier
+      │
+      ▼
+Skill Registry
+      │
+      ▼
+Skill
+      │
+      ▼
+Manager
+      │
+      ▼
+External System
+```
+
+The Skill parses the request.
+
+The Manager performs the work.
+
+---
+
+# Directory Structure
+
+A typical skill consists of:
+
+```
+core/
+│
+├── skills/
+│       browser.py
+│       launcher.py
+│       filesystem.py
+│       notes.py
+│
+├── browser/
+│       manager.py
+│
+├── filesystem/
+│       manager.py
+│
+└── notes/
+        manager.py
+```
+
+Business logic always belongs inside the subsystem manager.
+
+---
+
+# Responsibilities
+
+## Skill
+
+A Skill is responsible for:
+
+- Parsing user input.
+- Validating arguments.
+- Calling the manager.
+- Returning a response.
+
+Skills should remain small.
+
+---
+
+## Manager
+
+Managers own business logic.
+
+Managers may:
+
+- Read files
+- Write files
+- Call APIs
+- Launch applications
+- Execute commands
+- Perform calculations
+
+Managers should not perform routing.
+
+---
+
+# Adding a New Skill
+
+The process should always follow the same order.
+
+---
+
+## Step 1
+
+Add a new Intent.
+
+Example:
+
+```python
+MEDIA = "media"
+```
+
+Location:
+
+```
+core/skills/intents.py
+```
+
+---
+
+## Step 2
+
+Update the classifier.
+
+Add keywords or routing logic.
+
+Example:
+
+```
+music
+
+song
+
+play
+
+pause
+```
+
+Location:
+
+```
+core/skills/classifier.py
+```
+
+---
+
+## Step 3
+
+Create the Manager.
+
+Example:
+
+```
+core/media/manager.py
+```
+
+Responsibilities:
+
+- Business logic
+- File operations
+- API access
+
+---
+
+## Step 4
+
+Create the Skill.
+
+Example:
+
+```
+core/skills/media.py
+```
+
+Responsibilities:
+
+- Parse commands
+- Validate input
+- Delegate work
+
+---
+
+## Step 5
+
+Register the Skill.
+
+Location:
+
+```
+core/skills/__init__.py
+```
+
+Example:
+
+```
+registry.register(media_skill)
+```
+
+---
+
+## Step 6
+
+Test.
+
+Verify:
+
+- Classification
+- Manager behavior
+- User response
+- Error handling
+
+---
+
+# Existing Skills
+
+Launcher
+
+Purpose
+
+Launch installed applications.
+
+Manager
+
+LauncherManager
+
+---
+
+Browser
+
+Purpose
+
+Open websites and perform searches.
+
+Manager
+
+BrowserManager
+
+---
+
+Calculator
+
+Purpose
+
+Evaluate mathematical expressions.
+
+Manager
+
+CalculatorManager
+
+---
+
+Filesystem
+
+Purpose
+
+Manage files and folders.
+
+Manager
+
+FilesystemManager
+
+Current Features
+
+- Open folders
+- Create folders
+- Create files
+- Rename files
+- Rename folders
+
+---
+
+Notes
+
+Purpose
+
+Manage Markdown notes.
+
+Manager
+
+NotesManager
+
+Current Features
+
+- Create
+- Read
+- Append
+- List
+
+---
+
+# Error Handling
+
+Managers should return clear, human-readable messages.
+
+Examples:
+
+```
+Folder not found.
+
+File already exists.
+
+Could not rename file.
+
+Invalid command.
+```
+
+Avoid exposing Python exceptions directly to the user.
+
+---
+
+# AI Usage
+
+Skills should solve requests locally whenever possible.
+
+Do not call AI unless:
+
+- Local execution is impossible.
+- The request genuinely requires reasoning.
+
+AI should remain the final fallback.
+
+---
+
+# Future Skills
+
+Planned additions include:
+
+Media
+
+Responsibilities:
+
+- Music playback
+- Video playback
+- Volume control
+
+---
+
+System
+
+Responsibilities:
+
+- Shutdown
+- Restart
+- Sleep
+- Lock
+- Brightness
+- Wi-Fi
+- Bluetooth
+
+---
+
+Calendar
+
+Responsibilities:
+
+- Events
+- Reminders
+- Scheduling
+
+---
+
+Email
+
+Responsibilities:
+
+- Read mail
+- Compose mail
+- Search mail
+
+---
+
+Plugins
+
+Responsibilities:
+
+- Third-party integrations
+
+---
+
+# Best Practices
+
+Every skill should:
+
+- Have one responsibility.
+- Be easy to understand.
+- Use a dedicated manager.
+- Reuse existing infrastructure.
+
+Avoid:
+
+- Large skills.
+- Duplicate logic.
+- Cross-subsystem dependencies.
+
+---
+
+# Checklist
+
+Before creating a new skill, verify:
+
+☐ New Intent added
+
+☐ Classifier updated
+
+☐ Manager created
+
+☐ Skill created
+
+☐ Registered
+
+☐ Tested
+
+☐ Documentation updated
+
+☐ Committed
+
+Following this checklist ensures every new capability integrates cleanly into the existing architecture.

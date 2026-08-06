@@ -1,0 +1,282 @@
+# Jarvis v1 — Architecture
+
+## Purpose
+
+This document describes the high-level architecture of Jarvis.
+
+It explains how the major subsystems interact, the responsibilities of each component, and the architectural principles that guide future development.
+
+This document intentionally focuses on system design rather than implementation details. The source code remains the authoritative reference for concrete implementations.
+
+---
+
+# Architectural Goals
+
+Jarvis is designed to satisfy four primary goals:
+
+- Local-first execution
+- Modular design
+- Clear separation of responsibilities
+- Long-term maintainability
+
+Every subsystem should contribute toward these goals.
+
+---
+
+# High-Level Execution Flow
+
+```
+User
+    │
+    ▼
+Audio Input
+    │
+    ▼
+Speech Processing
+    │
+    ▼
+Request Routing
+    │
+    ▼
+Local Skills
+    │
+    ▼
+AI Fallback (if required)
+    │
+    ▼
+Speech Output
+```
+
+Whenever possible, requests should be completed entirely through local execution.
+
+Only requests that require reasoning or knowledge beyond local capabilities should invoke an AI provider.
+
+---
+
+# Project Structure
+
+The project is organized into independent subsystems.
+
+```
+Jarvis
+│
+├── config/
+│
+├── core/
+│   ├── ai/
+│   ├── audio/
+│   ├── memory/
+│   ├── skills/
+│   ├── speech/
+│   └── ...
+│
+├── docs/
+│
+├── tests/
+│
+└── main.py
+```
+
+Each subsystem owns a clearly defined responsibility.
+
+Subsystems should communicate through public interfaces rather than depending on each other's internal implementation.
+
+---
+
+# Core Execution Pipeline
+
+The runtime pipeline follows this sequence.
+
+```
+Audio Input
+
+↓
+
+Speech Processing
+
+↓
+
+Request Routing
+
+↓
+
+Intent Resolution
+
+↓
+
+Skill Execution
+
+↓
+
+Local Response
+
+↓
+
+AI Fallback (if necessary)
+
+↓
+
+Speech Output
+```
+
+The exact implementation of each stage may evolve without changing the overall architecture.
+
+---
+
+# Routing Layer
+
+The routing layer determines how a request should be handled.
+
+Responsibilities include:
+
+- Receiving user requests
+- Resolving intent
+- Selecting the appropriate subsystem
+- Returning responses
+
+Routing should remain lightweight and should never contain business logic.
+
+---
+
+# Skill Layer
+
+A skill represents one category of functionality.
+
+Every skill should:
+
+- Parse user requests
+- Validate inputs
+- Delegate work
+- Return responses
+
+Skills should remain small and focused.
+
+---
+
+# Manager Layer
+
+Managers own business logic.
+
+Typical responsibilities include:
+
+- File operations
+- System interaction
+- External library usage
+- Data processing
+- Validation
+
+Business logic should not be duplicated across multiple managers.
+
+---
+
+# Memory Layer
+
+Jarvis includes a unified memory subsystem responsible for persistent knowledge.
+
+The memory layer should:
+
+- Extract meaningful information
+- Store long-term knowledge
+- Retrieve relevant memories
+- Support AI reasoning
+
+Only one memory pipeline should exist throughout the project.
+
+---
+
+# AI Layer
+
+The AI subsystem is responsible for handling requests that cannot be satisfied through deterministic local execution.
+
+Responsibilities include:
+
+- Prompt construction
+- Context management
+- Memory integration
+- Provider abstraction
+- Response generation
+
+The rest of the application should remain independent of individual AI providers.
+
+---
+
+# Speech Layer
+
+The speech subsystem transforms spoken input into structured requests and converts responses back into speech.
+
+Responsibilities include:
+
+- Audio capture
+- Speech recognition
+- Speech normalization
+- Speech synthesis
+
+Future improvements should extend the existing pipeline rather than replacing it.
+
+---
+
+# Architectural Principles
+
+The following principles should always be preserved.
+
+## Local-First
+
+Prefer deterministic local execution over AI.
+
+---
+
+## Separation of Responsibilities
+
+Each subsystem should own one clearly defined responsibility.
+
+---
+
+## Manager-Centric Design
+
+Business logic belongs inside managers.
+
+Skills should coordinate rather than perform complex work.
+
+---
+
+## Single Source of Truth
+
+Avoid duplicate implementations.
+
+Extend existing systems instead of creating parallel architectures.
+
+---
+
+## Incremental Evolution
+
+The architecture should evolve through small, reviewable improvements rather than large rewrites.
+
+---
+
+# Extension Guidelines
+
+When adding new functionality:
+
+- Reuse existing infrastructure whenever possible.
+- Preserve subsystem boundaries.
+- Minimize coupling.
+- Prefer composition over duplication.
+- Keep public interfaces stable.
+
+New features should feel like natural extensions of the current architecture rather than isolated additions.
+
+---
+
+# Long-Term Direction
+
+The architecture is intentionally designed to support future capabilities such as:
+
+- Improved local automation
+- Enhanced speech interaction
+- Smarter routing
+- Richer memory systems
+- Additional AI providers
+- Planning and orchestration
+- Multi-agent coordination
+
+These capabilities should integrate into the existing architecture while preserving its modular design and development principles.
