@@ -4,6 +4,7 @@ python-dotenv
 faster-whisper
 ctranslate2
 onnxruntime
+sentence-transformers
 
 numpy
 scipy

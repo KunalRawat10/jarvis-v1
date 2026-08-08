@@ -31,15 +31,15 @@ model = WhisperModel(
 HOTWORDS = (
     "Jarvis, note, notes, write, create, read, delete, "
     "rename, folder, file, desktop, downloads, documents, "
-    "pictures, browser, google, youtube, github, shopping"
+    "pictures, browser, google, youtube, github, shopping, "
+    "calculate, plus, minus, times, explain, binary, search, tree"
 )
 
 INITIAL_PROMPT = (
-    "This is a conversation with a voice assistant named Jarvis. "
-    "Common commands include: "
-    "create note, write note, read note, delete note, "
-    "create folder, rename file, open desktop, open documents, "
-    "search Google, open YouTube, open GitHub."
+    "This is clear spoken English for a voice assistant named Jarvis. "
+    "Utterances may be commands or general questions. "
+    "Examples include: calculate 10 plus 5, explain what a binary search "
+    "tree is, create note shopping, create folder test folder on desktop."
 )
 
 
@@ -55,18 +55,21 @@ def transcribe(audio_file):
         language="en",
         initial_prompt=INITIAL_PROMPT,
         hotwords=HOTWORDS,
+        beam_size=5,
+        condition_on_previous_text=False,
+        vad_filter=True,
+        temperature=0.0,
     )
 
     logger.info(
         f"Detected language: {info.language}"
     )
 
-    text = ""
-
-    for segment in segments:
-        text += segment.text
-
-    text = text.strip()
+    text = " ".join(
+        segment.text.strip()
+        for segment in segments
+        if segment.text.strip()
+    ).strip()
 
     logger.info("Transcription complete.")
 

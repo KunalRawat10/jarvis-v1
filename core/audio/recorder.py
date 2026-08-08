@@ -1,7 +1,6 @@
 from core.logger import logger
 
 import sounddevice as sd
-import scipy.io.wavfile as wav
 import numpy as np
 
 from config.settings import (
@@ -11,6 +10,7 @@ from config.settings import (
     INPUT_AUDIO,
 )
 
+from core.audio.utils import normalize_audio, save_wav
 from core.audio.vad import vad
 
 
@@ -30,7 +30,7 @@ def record_audio(filename=INPUT_AUDIO):
 
     speech_started = False
 
-    max_silent = vad.max_silent_chunks()
+    max_silent = vad.max_silent_chunks() + 1
 
     stream = sd.InputStream(
         samplerate=SAMPLE_RATE,
@@ -72,13 +72,28 @@ def record_audio(filename=INPUT_AUDIO):
         stream.stop()
         stream.close()
 
-    audio = np.concatenate(recording)
+    speech_chunks = [
+        index
+        for index, chunk in enumerate(recording)
+        if vad.is_speech(chunk)
+    ]
 
-    wav.write(
-        filename,
-        SAMPLE_RATE,
-        audio,
-    )
+    if speech_chunks:
+
+        start_index = max(speech_chunks[0] - 1, 0)
+        end_index = min(speech_chunks[-1] + 2, len(recording))
+
+        audio = np.concatenate(
+            recording[start_index:end_index]
+        )
+
+    else:
+
+        audio = np.concatenate(recording)
+
+    audio = normalize_audio(audio)
+
+    save_wav(filename, audio, SAMPLE_RATE)
 
     print("✅ Recording complete.")
     logger.info("Recording complete.")
