@@ -42,6 +42,21 @@ class LauncherSkill(Skill):
         if response is None:
             return "I couldn't find that application."
 
+        if isinstance(response, str) and (
+            response.startswith("Opening ") or response.startswith("Closed ")
+        ):
+            parts = response.split()
+            if len(parts) >= 2:
+                target_name = parts[1].rstrip(".")
+                from core.ai.context import context
+
+                context.record_skill(
+                    Intent.LAUNCHER,
+                    "launcher",
+                    response,
+                    target=target_name,
+                )
+
         return response
 
 

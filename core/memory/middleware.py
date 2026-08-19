@@ -82,6 +82,27 @@ class MemoryMiddleware:
 
         return text in affirmatives
 
+    def is_ai_correction(self, prompt: str) -> bool:
+        from core.ai.context import context
+
+        if not context.get_history():
+            return False
+
+        text = prompt.lower().strip()
+        for ch in ".!,?;:":
+            text = text.replace(ch, "")
+
+        import re
+        correction_patterns = [
+            r"^no[,\s]+i\s+meant\b",
+            r"^actually[,\s]+i\s+meant\b",
+            r"^i\s+meant\b",
+            r"^no[,\s]+the\b",
+            r"^no[,\s]+not\b",
+        ]
+
+        return any(re.search(pat, text) for pat in correction_patterns)
+
     def search(
 
         self,
@@ -106,11 +127,16 @@ class MemoryMiddleware:
 
         self.pending_followup = None
 
+        if self.is_ai_correction(prompt):
+            return None
+
+        import re
+
         text = prompt.lower()
 
         if not any(
 
-            trigger in text
+            re.search(r"\b" + re.escape(trigger) + r"\b", text)
 
             for trigger in self.triggers
 
@@ -172,35 +198,7 @@ class MemoryMiddleware:
 
             return fact_formatter.format(fact)
 
-        from core.memory.fact_parser import fact_parser
-
-        facts = fact_parser.parse_memory()
-
-        if facts:
-
-            phrases = fact_formatter.get_summary_phrases(facts)
-
-            summary_reply = fact_formatter.format_summary(facts)
-
-            if len(phrases) > 3:
-
-                self.pending_followup = {
-
-                    "type": "memory_overview",
-
-                    "facts": facts,
-
-                    "offset": 3,
-
-                    "prompt": prompt,
-
-                    "response": summary_reply,
-
-                }
-
-            return summary_reply
-
-        return "I don't think you've told me that yet."
+        return None
 
 
 memory_middleware = MemoryMiddleware()

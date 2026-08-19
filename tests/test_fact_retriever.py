@@ -1,32 +1,6 @@
-from core.memory.vector_index import vector_index
+import pytest
 from core.memory.fact_retriever import fact_retriever
 
-vector_index.build()
-
-questions = [
-
-    "When is my birthday?",
-
-    "What editor do I use?",
-
-    "What do I like?",
-
-    "What am I learning?",
-
-    "What project am I building?",
-
-]
-
-for question in questions:
-
-    print("=" * 60)
-
-    print(question)
-
-    print()
-
-    print(
-        fact_retriever.retrieve(question)
-    )
-
-    print()
+def test_fact_retriever():
+    fact = fact_retriever.retrieve("When is my birthday?")
+    assert fact is None or isinstance(fact, dict)

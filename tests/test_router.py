@@ -1,31 +1,9 @@
+import pytest
+from unittest.mock import patch
 from core.router import handle_request
 
-examples = [
-
-    "Open Notepad",
-
-    "Open Chrome",
-
-    "Open YouTube",
-
-    "Search Python",
-
-    "Calculate 12 + 5",
-
-    "Remember my birthday",
-
-    "Tell me a joke",
-
-]
-
-for sentence in examples:
-
-    handled, response = handle_request(sentence)
-
-    print(sentence)
-
-    print("Handled:", handled)
-
-    print("Response:", response)
-
-    print("-" * 40)
+def test_router_handle_request():
+    with patch("subprocess.Popen"), patch("webbrowser.open"):
+        handled, response = handle_request("Calculate 12 + 5")
+        assert handled is True
+        assert response == "The answer is 17."

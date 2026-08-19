@@ -71,6 +71,10 @@ class FilesystemManager:
         name: str,
     ) -> Path | None:
 
+        import re
+
+        target_norm = re.sub(r"\s+\.", ".", name.lower().strip())
+
         for folder_paths in self.folders.values():
 
             for base in folder_paths:
@@ -84,6 +88,14 @@ class FilesystemManager:
                 if candidate.exists():
 
                     return candidate
+
+                try:
+                    for item in base.iterdir():
+                        item_norm = re.sub(r"\s+\.", ".", item.name.lower().strip())
+                        if item_norm == target_norm:
+                            return item
+                except OSError:
+                    continue
 
         return None
 

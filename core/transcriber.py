@@ -4,8 +4,6 @@ Speech Transcriber
 Uses faster-whisper to convert speech to text.
 """
 
-from faster_whisper import WhisperModel
-
 from core.logger import logger
 
 from config.settings import (

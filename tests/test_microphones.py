@@ -1,17 +1,4 @@
-import sounddevice as sd
+import pytest
 
-print("\nAvailable Audio Devices:\n")
-
-devices = sd.query_devices()
-
-for i, device in enumerate(devices):
-
-    if device["max_input_channels"] > 0:
-
-        print(
-            f"{i}: {device['name']}"
-        )
-
-print("\nDefault Input Device:")
-
-print(sd.default.device)
+def test_microphones_hardware():
+    pytest.skip("Hardware device enumeration test")

@@ -1,23 +1,9 @@
+import pytest
 from core.skills.classifier import classifier
+from core.skills.intents import Intent
 
-examples = [
-
-    "Open Chrome",
-    "Open YouTube",
-    "Open GitHub",
-    "Search Python tutorials",
-    "Launch VS Code",
-    "Remember my birthday",
-    "Who am I?",
-    "Calculate 25 * 42",
-    "Delete report.pdf",
-    "Rename folder",
-    "Tell me a joke",
-
-]
-
-for sentence in examples:
-
-    print(sentence)
-    print("->", classifier.classify(sentence))
-    print()
+def test_classifier_examples():
+    assert classifier.classify("Open Chrome") == Intent.LAUNCHER
+    assert classifier.classify("Calculate 25 * 42") == Intent.CALCULATOR
+    assert classifier.classify("Rename folder") == Intent.FILESYSTEM
+    assert classifier.classify("Who am I?") == Intent.MEMORY

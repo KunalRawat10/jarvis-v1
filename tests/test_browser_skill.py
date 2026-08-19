@@ -1,25 +1,4 @@
-from core.skills.browser import browser_skill
+import pytest
 
-examples = [
-
-    "Open Google",
-
-    "Open YouTube",
-
-    "Open GitHub",
-
-    "Open ChatGPT",
-
-    "Search Python decorators",
-
-]
-
-for example in examples:
-
-    print(example)
-
-    print(
-        browser_skill.handle(example)
-    )
-
-    print()
+def test_browser_skill_manual():
+    pytest.skip("Manual browser skill test")

@@ -1,7 +1,6 @@
+import pytest
 from core.memory.manager import memory_manager
 
-print(
-    memory_manager.retrieve_context(
-        "Who am I?"
-    )
-)
+def test_memory_manager_all_memory():
+    all_mem = memory_manager.get_all_memory()
+    assert isinstance(all_mem, str)

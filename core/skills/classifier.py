@@ -53,7 +53,8 @@ class IntentClassifier:
                 "remember": 5,
                 "forget": 5,
 
-                "what do you know": 5,
+                "what do you know about me": 5,
+                "what do you know about my": 5,
                 "what have you remembered": 5,
 
                 "tell me about me": 5,
@@ -82,19 +83,6 @@ class IntentClassifier:
 
                 "calculate": 5,
 
-                "plus": 3,
-                "minus": 3,
-                "multiply": 3,
-                "multiplied": 3,
-                "times": 3,
-                "divide": 3,
-                "divided": 3,
-
-                "+": 3,
-                "-": 3,
-                "*": 3,
-                "/": 3,
-
             },
 
             # ---------------------------------
@@ -107,9 +95,9 @@ class IntentClassifier:
                 "folder": 3,
                 "directory": 3,
 
-                "rename": 3,
-                "re-name": 3,
-                "re name": 3,
+                "rename": 5,
+                "re-name": 5,
+                "re name": 5,
                 "delete": 3,
                 "copy": 3,
                 "move": 3,
@@ -171,12 +159,86 @@ class IntentClassifier:
             key=scores.get,
         )
 
+        import re
+
+        # ---------------------------------
+        # Contextual close/action reference (Launcher)
+        # e.g., "close it", "close chrome", "kill notepad"
+        # ---------------------------------
+        close_verbs = ["close", "terminate", "stop", "kill"]
+        if any(re.search(r"\b" + verb + r"\b", text) for verb in close_verbs):
+            from core.ai.context import context
+
+            last_target = context.get_last_action_target()
+            known_targets = ["chrome", "notepad", "calculator"]
+
+            has_pronoun = any(
+                re.search(r"\b" + p + r"\b", text)
+                for p in ["it", "that", "app", "application", "program"]
+            )
+            has_known_target = any(
+                re.search(r"\b" + target + r"\b", text)
+                for target in known_targets
+            )
+
+            if (has_pronoun and last_target is not None) or has_known_target:
+                scores[Intent.LAUNCHER] += 5
+                best_intent = max(
+                    scores,
+                    key=scores.get,
+                )
+
+        # ---------------------------------
+        # Calculator Intent Detection
+        # e.g., "25 plus 4", "now divide that by 5", "plus 10", "minus 3", "add 5", "subtract 2"
+        # ---------------------------------
+        from core.ai.context import context
+        last_res = context.get_last_skill_result()
+
+        has_calc_word = "calculate" in text
+        has_number = bool(re.search(r"\b\d+(\.\d+)?\b", text))
+        has_pronoun = any(
+            re.search(r"\b" + p + r"\b", text)
+            for p in ["that", "it", "result", "answer", "ans"]
+        )
+        has_math_op = any(
+            re.search(r"\b" + op + r"\b", text) if op.isalpha() else (op in text)
+            for op in [
+                "plus",
+                "minus",
+                "times",
+                "divide",
+                "divided",
+                "multiply",
+                "multiplied",
+                "add",
+                "subtract",
+                "+",
+                "-",
+                "*",
+                "/",
+            ]
+        )
+
+        number_count = len(re.findall(r"\b\d+(\.\d+)?\b", text))
+
+        if has_calc_word or (has_math_op and number_count >= 2):
+            scores[Intent.CALCULATOR] += 5
+            best_intent = max(
+                scores,
+                key=scores.get,
+            )
+        elif last_res is not None and has_math_op and (has_number or has_pronoun):
+            scores[Intent.CALCULATOR] += 5
+            best_intent = max(
+                scores,
+                key=scores.get,
+            )
+
         # ---------------------------------
         # Open file extension detection:
         # e.g., open hello.text, open report.pdf
         # ---------------------------------
-        import re
-
         if text.startswith("open "):
 
             if re.search(r"\b[a-zA-Z0-9_-]+\.[a-zA-Z0-9]{1,10}\b", text):

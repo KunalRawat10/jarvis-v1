@@ -1,34 +1,8 @@
-"""
-Launcher Router Test
-"""
-
+import pytest
+from unittest.mock import patch
 from core.router import handle_request
 
-
-examples = [
-
-    "Open Notepad",
-
-    "Open Chrome",
-
-    "Open Calculator",
-
-    "Open Google",
-
-]
-
-for example in examples:
-
-    print("=" * 50)
-
-    print(example)
-
-    print()
-
-    handled, response = handle_request(example)
-
-    print("Handled:", handled)
-
-    print("Response:", response)
-
-    print()
+def test_launcher_skill_routing():
+    with patch("subprocess.Popen"), patch("webbrowser.open"):
+        handled, response = handle_request("Open Calculator")
+        assert handled is True

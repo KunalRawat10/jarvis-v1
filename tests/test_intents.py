@@ -1,5 +1,6 @@
+import pytest
 from core.skills.intents import Intent
 
-for intent in Intent:
-
-    print(intent.name, "->", intent.value)
+def test_intents_enum():
+    assert Intent.FILESYSTEM.value == "filesystem"
+    assert Intent.LAUNCHER.value == "launcher"

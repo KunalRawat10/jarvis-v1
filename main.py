@@ -24,14 +24,16 @@ def should_exit(text: str) -> bool:
 
     if not text:
         return False
- 
+
     text = text.lower().strip()
 
     # Remove punctuation
     for ch in ".!,?;:":
         text = text.replace(ch, "")
 
-    exit_commands = [
+    text = text.strip()
+
+    exit_commands = {
         "quit",
         "exit",
         "bye",
@@ -41,9 +43,11 @@ def should_exit(text: str) -> bool:
         "terminate",
         "close",
         "close jarvis",
-    ]
+        "quit jarvis",
+        "exit jarvis",
+    }
 
-    return any(cmd in text for cmd in exit_commands)
+    return text in exit_commands
 
 
 def main():

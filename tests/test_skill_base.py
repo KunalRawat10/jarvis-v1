@@ -1,21 +1,24 @@
+import pytest
 from core.skills.base import Skill
-
+from core.skills.intents import Intent
 
 class DemoSkill(Skill):
-
     @property
-    def name(self):
+    def name(self) -> str:
         return "demo"
 
-    def can_handle(self, prompt):
-        return True
+    @property
+    def description(self) -> str:
+        return "Demo skill"
 
-    def handle(self, prompt):
+    @property
+    def intent(self) -> Intent:
+        return Intent.SYSTEM
+
+    def handle(self, prompt: str) -> str | None:
         return "Working"
 
-
-demo = DemoSkill()
-
-print(demo.name)
-print(demo.can_handle("hello"))
-print(demo.handle("hello"))
+def test_skill_base():
+    demo = DemoSkill()
+    assert demo.name == "demo"
+    assert demo.handle("hello") == "Working"

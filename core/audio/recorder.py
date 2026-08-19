@@ -80,8 +80,8 @@ def record_audio(filename=INPUT_AUDIO):
 
     if speech_chunks:
 
-        start_index = max(speech_chunks[0] - 1, 0)
-        end_index = min(speech_chunks[-1] + 2, len(recording))
+        start_index = max(speech_chunks[0] - 5, 0)
+        end_index = min(speech_chunks[-1] + 6, len(recording))
 
         audio = np.concatenate(
             recording[start_index:end_index]
