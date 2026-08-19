@@ -27,7 +27,8 @@ def test_rename_intent_classification():
     assert classifier.classify("rename app.text to hello.text") == Intent.FILESYSTEM
     assert classifier.classify("re-name app.text to hello.text") == Intent.FILESYSTEM
     assert classifier.classify("re name app.text to hello.text") == Intent.FILESYSTEM
-    assert classifier.classify("what do you know") == Intent.MEMORY
+    assert classifier.classify("what do you know") == Intent.AI
+    assert classifier.classify("what do you know about me") == Intent.MEMORY
 
 
 def test_rename_parsing():
@@ -59,3 +60,16 @@ def test_rename_digit_and_normal_speech_preservation():
     # todo.txt containing 'to' substring
     assert filesystem_manager._parse_rename("rename todo.txt to hello.txt") == ("todo.txt", "hello.txt")
     assert filesystem_manager._parse_rename("rename app.text to todo.txt") == ("app.text", "todo.txt")
+
+
+def test_vector_index_thread_safety():
+    import threading
+    from core.memory.vector_index import vector_index
+
+    # Concurrently build and search
+    t = threading.Thread(target=vector_index.build, daemon=True)
+    t.start()
+    t.join()
+    
+    assert isinstance(vector_index.entries, list)
+

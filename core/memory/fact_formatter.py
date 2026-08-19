@@ -81,11 +81,11 @@ class FactFormatter:
 
         )
 
-    def format_summary(self, facts: list) -> str:
+    def get_summary_phrases(self, facts: list) -> list:
 
         if not facts:
 
-            return "I don't think you've told me that yet."
+            return []
 
         name_val = None
 
@@ -177,6 +177,10 @@ class FactFormatter:
 
                 )
 
+        if project_val:
+
+            phrases.append(f"you're working on {project_val}")
+
         if editor_val:
 
             phrases.append(f"you prefer {editor_val}")
@@ -184,10 +188,6 @@ class FactFormatter:
         if lang_val and lang_val not in likes_list:
 
             phrases.append(f"your favorite programming language is {lang_val}")
-
-        if project_val:
-
-            phrases.append(f"you're working on {project_val}")
 
         if learning_val:
 
@@ -206,6 +206,12 @@ class FactFormatter:
             if p not in unique_phrases:
 
                 unique_phrases.append(p)
+
+        return unique_phrases
+
+    def format_summary(self, facts: list) -> str:
+
+        unique_phrases = self.get_summary_phrases(facts)
 
         if not unique_phrases:
 
@@ -236,6 +242,26 @@ class FactFormatter:
             f"and I have a few other preferences saved if you'd like to hear more."
 
         )
+
+    def format_remaining(self, facts: list, offset: int = 3) -> str:
+
+        unique_phrases = self.get_summary_phrases(facts)
+
+        remaining = unique_phrases[offset:]
+
+        if not remaining:
+
+            return "That's everything I currently have saved about you."
+
+        if len(remaining) == 1:
+
+            first = remaining[0]
+
+            return "Sure. " + first[0].upper() + first[1:] + "."
+
+        body = ", ".join(remaining[:-1]) + f", and {remaining[-1]}"
+
+        return f"Sure. {body[0].upper() + body[1:]}."
 
 
 fact_formatter = FactFormatter()

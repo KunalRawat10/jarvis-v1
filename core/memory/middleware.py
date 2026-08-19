@@ -42,26 +42,96 @@ class MemoryMiddleware:
             "tell me about me",
         ]
 
+        self.pending_followup = None
+
+    def is_affirmative_followup(self, prompt: str) -> bool:
+
+        if not self.pending_followup:
+
+            return False
+
+        text = prompt.lower().strip()
+
+        for ch in ".!,?;:":
+
+            text = text.replace(ch, "")
+
+        text = text.strip()
+
+        affirmatives = {
+
+            "yes",
+
+            "yeah",
+
+            "yep",
+
+            "sure",
+
+            "okay",
+
+            "ok",
+
+            "of course",
+
+            "tell me more",
+
+            "go ahead",
+
+        }
+
+        return text in affirmatives
+
     def search(
+
         self,
+
         prompt: str,
+
     ) -> str | None:
+
+        if self.is_affirmative_followup(prompt):
+
+            followup_info = self.pending_followup
+
+            self.pending_followup = None
+
+            if followup_info and followup_info.get("type") == "memory_overview":
+
+                facts = followup_info.get("facts", [])
+
+                offset = followup_info.get("offset", 3)
+
+                return fact_formatter.format_remaining(facts, offset=offset)
+
+        self.pending_followup = None
 
         text = prompt.lower()
 
         if not any(
+
             trigger in text
+
             for trigger in self.triggers
+
         ):
+
             return None
 
         overview_phrases = [
+
             "what do you know about me",
+
             "what do you remember about me",
+
             "tell me what you know",
+
             "what have you remembered",
+
             "tell me about me",
+
             "who am i",
+
         ]
 
         if any(phrase in text for phrase in overview_phrases):
@@ -72,7 +142,27 @@ class MemoryMiddleware:
 
             if facts:
 
-                return fact_formatter.format_summary(facts)
+                phrases = fact_formatter.get_summary_phrases(facts)
+
+                summary_reply = fact_formatter.format_summary(facts)
+
+                if len(phrases) > 3:
+
+                    self.pending_followup = {
+
+                        "type": "memory_overview",
+
+                        "facts": facts,
+
+                        "offset": 3,
+
+                        "prompt": prompt,
+
+                        "response": summary_reply,
+
+                    }
+
+                return summary_reply
 
             return "I don't think you've told me that yet."
 
@@ -88,7 +178,27 @@ class MemoryMiddleware:
 
         if facts:
 
-            return fact_formatter.format_summary(facts)
+            phrases = fact_formatter.get_summary_phrases(facts)
+
+            summary_reply = fact_formatter.format_summary(facts)
+
+            if len(phrases) > 3:
+
+                self.pending_followup = {
+
+                    "type": "memory_overview",
+
+                    "facts": facts,
+
+                    "offset": 3,
+
+                    "prompt": prompt,
+
+                    "response": summary_reply,
+
+                }
+
+            return summary_reply
 
         return "I don't think you've told me that yet."
 

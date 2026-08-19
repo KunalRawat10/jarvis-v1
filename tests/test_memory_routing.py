@@ -52,7 +52,7 @@ def test_natural_fact_grouping():
         {"category": "projects", "field": "name", "value": "Jarvis"},
     ]
     summary = fact_formatter.format_summary(facts)
-    assert summary == "You like Python and coffee, you prefer VS Code, and you're working on Jarvis."
+    assert summary == "You like Python and coffee, you're working on Jarvis, and you prefer VS Code."
 
 
 def test_unknown_memory_question():
