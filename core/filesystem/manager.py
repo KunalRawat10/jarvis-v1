@@ -227,7 +227,10 @@ class FilesystemManager:
 
         rename old.txt to new.txt
         rename old.txt 2 new.txt
+        rename old.txt do new.txt
         rename old.txt2new.txt
+        re-name old.txt to new.txt
+        re name old.txt to new.txt
         """
 
         import re
@@ -238,26 +241,19 @@ class FilesystemManager:
         # Standard:
         # rename hello.txt to app.txt
         # rename hello.txt 2 app.txt
+        # rename hello.txt do app.txt
         # ---------------------------------
 
         match = re.search(
-
-            r"rename\s+(.+?)\s+(?:to|2)\s+(.+)",
-
+            r"(?:re-?name|re\s+name|rename)\s+(.+?)\s+(?:to|2|do)\s+(.+)",
             prompt,
-
             re.IGNORECASE,
-
         )
 
         if match:
-
             return (
-
                 match.group(1).strip(),
-
                 match.group(2).strip(),
-
             )
 
         # ---------------------------------
@@ -267,23 +263,15 @@ class FilesystemManager:
         # ---------------------------------
 
         match = re.search(
-
-            r"rename\s+(.+?\.[a-zA-Z0-9]+)2(.+\.[a-zA-Z0-9]+)",
-
+            r"(?:re-?name|re\s+name|rename)\s+(.+?\.[a-zA-Z0-9]+)2(.+\.[a-zA-Z0-9]+)",
             prompt,
-
             re.IGNORECASE,
-
         )
 
         if match:
-
             return (
-
                 match.group(1).strip(),
-
                 match.group(2).strip(),
-
             )
 
         return None
@@ -343,7 +331,7 @@ class FilesystemManager:
         # Rename
         # ---------------------------------
 
-        if "rename" in text:
+        if "rename" in text or "re-name" in text or "re name" in text:
 
             parsed = self._parse_rename(
                 prompt

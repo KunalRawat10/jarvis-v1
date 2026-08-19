@@ -108,6 +108,8 @@ class IntentClassifier:
                 "directory": 3,
 
                 "rename": 3,
+                "re-name": 3,
+                "re name": 3,
                 "delete": 3,
                 "copy": 3,
                 "move": 3,

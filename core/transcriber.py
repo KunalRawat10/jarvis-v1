@@ -15,14 +15,26 @@ from config.settings import (
 )
 
 # ---------------------------------------------
-# Load Whisper model once
+# Lazy load Whisper model
 # ---------------------------------------------
 
-model = WhisperModel(
-    WHISPER_MODEL,
-    device=WHISPER_DEVICE,
-    compute_type=WHISPER_COMPUTE_TYPE,
-)
+_model = None
+
+
+def get_model():
+    global _model
+    if _model is None:
+        logger.info("Loading Whisper model...")
+        from faster_whisper import WhisperModel
+
+        _model = WhisperModel(
+            WHISPER_MODEL,
+            device=WHISPER_DEVICE,
+            compute_type=WHISPER_COMPUTE_TYPE,
+        )
+        logger.info("Whisper model loaded.")
+    return _model
+
 
 # ---------------------------------------------
 # Jarvis-specific vocabulary
@@ -36,10 +48,7 @@ HOTWORDS = (
 )
 
 INITIAL_PROMPT = (
-    "This is clear spoken English for a voice assistant named Jarvis. "
-    "Utterances may be commands or general questions. "
-    "Examples include: calculate 10 plus 5, explain what a binary search "
-    "tree is, create note shopping, create folder test folder on desktop."
+    "This is clear spoken English for a local voice assistant named Jarvis."
 )
 
 
@@ -50,6 +59,8 @@ def transcribe(audio_file):
 
     logger.info("Starting transcription...")
 
+    model = get_model()
+
     segments, info = model.transcribe(
         audio_file,
         language="en",
@@ -58,6 +69,10 @@ def transcribe(audio_file):
         beam_size=5,
         condition_on_previous_text=False,
         vad_filter=True,
+        vad_parameters={"min_silence_duration_ms": 800},
+        no_speech_threshold=0.6,
+        repetition_penalty=1.2,
+        compression_ratio_threshold=2.4,
         temperature=0.0,
     )
 
@@ -70,6 +85,11 @@ def transcribe(audio_file):
         for segment in segments
         if segment.text.strip()
     ).strip()
+
+    # Guard: if Whisper output is simply the prompt itself (silent/echo audio), reject it
+    if text and text.strip().rstrip(".").lower() == INITIAL_PROMPT.strip().rstrip(".").lower():
+        logger.warning("Transcription returned initial prompt hallucination on silent audio. Ignoring.")
+        return ""
 
     logger.info("Transcription complete.")
 

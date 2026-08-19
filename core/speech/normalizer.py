@@ -19,10 +19,6 @@ class SpeechNormalizer:
             "right": "write",
             "rite": "write",
 
-            # Common numbers
-            "too": "to",
-            "two": "to",
-
             # Filesystem
             "dockuments": "documents",
             "documentss": "documents",
@@ -35,6 +31,20 @@ class SpeechNormalizer:
         self,
         text: str,
     ) -> str:
+
+        if not text:
+            return ""
+
+        # Replace commas with spaces
+        text = text.replace(",", " ")
+
+        # Normalize re-name / re name to rename
+        import re
+
+        text = re.sub(r"\bre[\s-]name\b", "rename", text, flags=re.IGNORECASE)
+
+        # Remove whitespace before file extensions (e.g. hello .text -> hello.text)
+        text = re.sub(r"(\w+)\s+\.([a-zA-Z0-9]+)", r"\1.\2", text)
 
         words = text.split()
 
