@@ -171,6 +171,25 @@ class IntentClassifier:
             key=scores.get,
         )
 
+        # ---------------------------------
+        # Open file extension detection:
+        # e.g., open hello.text, open report.pdf
+        # ---------------------------------
+        import re
+
+        if text.startswith("open "):
+
+            if re.search(r"\b[a-zA-Z0-9_-]+\.[a-zA-Z0-9]{1,10}\b", text):
+
+                if not re.search(r"\.(?:com|org|net|io|gov|edu)\b", text):
+
+                    scores[Intent.FILESYSTEM] += 5
+
+                    best_intent = max(
+                        scores,
+                        key=scores.get,
+                    )
+
         if scores[best_intent] == 0:
 
             return Intent.AI

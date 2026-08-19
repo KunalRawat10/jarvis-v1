@@ -106,6 +106,31 @@ class FilesystemManager:
 
         return f"Opening {name.title()}."
 
+    def open_file(
+        self,
+        name: str,
+    ) -> str:
+
+        path = self._find_in_folders(name)
+
+        if path is None:
+
+            return f"Could not find '{name}'."
+
+        try:
+
+            os.startfile(path)
+
+            from core.logger import logger
+
+            logger.info(f"Opening file {path}")
+
+            return f"Opening {name}."
+
+        except OSError as error:
+
+            return f"Could not open '{name}': {error}"
+
     # -------------------------------------------------
     # Create Folder
     # -------------------------------------------------
@@ -288,16 +313,22 @@ class FilesystemManager:
         text = prompt.lower()
 
         # ---------------------------------
-        # Open Folder
+        # Open Folder or File
         # ---------------------------------
 
-        if "open" in text:
+        if text.startswith("open "):
 
-            for folder in self.folders:
+            target = prompt[5:].strip()
 
-                if folder in text:
+            if target:
 
-                    return self.open_folder(folder)
+                for folder in self.folders:
+
+                    if folder in target.lower():
+
+                        return self.open_folder(folder)
+
+                return self.open_file(target)
 
         # ---------------------------------
         # Create Folder
