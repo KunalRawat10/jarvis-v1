@@ -4,6 +4,8 @@ Fact Vector Index
 Indexes every individual memory fact.
 """
 
+import threading
+
 import numpy as np
 
 from core.memory.embeddings import embedding_engine
@@ -15,55 +17,60 @@ class VectorIndex:
     def __init__(self):
 
         self.entries = []
+        self._lock = threading.Lock()
 
     def build(self):
 
-        self.entries.clear()
+        with self._lock:
 
-        facts = fact_parser.parse_memory()
+            facts = fact_parser.parse_memory()
 
-        seen = set()
+            seen = set()
 
-        for fact in facts:
+            new_entries = []
 
-            key = (
+            for fact in facts:
 
-                fact["category"].lower(),
+                key = (
 
-                fact["field"].lower(),
+                    fact["category"].lower(),
 
-                fact["value"].lower(),
+                    fact["field"].lower(),
 
+                    fact["value"].lower(),
+
+                )
+
+                if key in seen:
+                    continue
+
+                seen.add(key)
+
+                text = f"{fact['field']}: {fact['value']}"
+
+                vector = embedding_engine.encode(text)
+
+                new_entries.append(
+
+                    {
+
+                        "category": fact["category"],
+
+                        "field": fact["field"],
+
+                        "value": fact["value"],
+
+                        "vector": vector,
+
+                    }
+
+                )
+
+            self.entries = new_entries
+
+            print(
+                f"Indexed {len(self.entries)} unique facts."
             )
-
-            if key in seen:
-                continue
-
-            seen.add(key)
-
-            text = f"{fact['field']}: {fact['value']}"
-
-            vector = embedding_engine.encode(text)
-
-            self.entries.append(
-
-                {
-
-                    "category": fact["category"],
-
-                    "field": fact["field"],
-
-                    "value": fact["value"],
-
-                    "vector": vector,
-
-                }
-
-            )
-
-        print(
-            f"Indexed {len(self.entries)} unique facts."
-        )
 
     def search(
         self,

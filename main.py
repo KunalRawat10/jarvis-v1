@@ -2,11 +2,15 @@
 Jarvis Main Entry Point
 """
 
+import threading
+import time
+
 from config.settings import INPUT_AUDIO
 from core.ai.ai import ask_ai
 from core.audio.recorder import record_audio
 from core.logger import logger
 from core.memory.middleware import memory_middleware
+from core.memory.vector_index import vector_index
 from core.router import handle_request
 from core.speech.engine import speak
 from core.speech.normalizer import speech_normalizer
@@ -20,7 +24,7 @@ def should_exit(text: str) -> bool:
 
     if not text:
         return False
-
+ 
     text = text.lower().strip()
 
     # Remove punctuation
@@ -50,6 +54,14 @@ def main():
     print("=" * 50)
 
     logger.info("Jarvis started.")
+
+    # -------------------------
+    # Warm up memory vector index
+    # -------------------------
+    threading.Thread(
+        target=vector_index.build,
+        daemon=True,
+    ).start()
 
     while True:
 
@@ -148,6 +160,9 @@ def main():
             # -------------------------
 
             speak(reply)
+
+            # Brief pause to allow mic/speaker settling
+            time.sleep(0.2)
 
         except KeyboardInterrupt:
 

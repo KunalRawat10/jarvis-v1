@@ -5,7 +5,7 @@ Generates sentence embeddings
 for semantic memory search.
 """
 
-from sentence_transformers import SentenceTransformer
+import threading
 
 
 class EmbeddingEngine:
@@ -14,17 +14,25 @@ class EmbeddingEngine:
 
         self.model = None
 
+        self._lock = threading.Lock()
+
     def _load_model(self):
 
         if self.model is None:
 
-            print("Loading embedding model...")
+            with self._lock:
 
-            self.model = SentenceTransformer(
-                "all-MiniLM-L6-v2"
-            )
+                if self.model is None:
 
-            print("Embedding model ready.")
+                    print("Loading embedding model...")
+
+                    from sentence_transformers import SentenceTransformer
+
+                    self.model = SentenceTransformer(
+                        "all-MiniLM-L6-v2"
+                    )
+
+                    print("Embedding model ready.")
 
     def encode(
         self,
