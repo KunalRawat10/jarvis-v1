@@ -46,7 +46,17 @@ class VectorIndex:
 
                 seen.add(key)
 
-                text = f"{fact['field']}: {fact['value']}"
+                source = fact.get("source", "")
+
+                if source and source.lower() != fact["category"].lower():
+
+                    context_prefix = f"{fact['category']} {source}"
+
+                else:
+
+                    context_prefix = fact["category"]
+
+                text = f"{context_prefix} {fact['field']}: {fact['value']}"
 
                 vector = embedding_engine.encode(text)
 

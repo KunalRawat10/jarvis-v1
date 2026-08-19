@@ -78,3 +78,30 @@ def test_no_fabricated_facts_in_summary():
     # No extra fabricated facts
     assert "coffee" not in summary.lower()
     assert "java" not in summary.lower()
+
+
+@pytest.mark.parametrize(
+    "general_prompt",
+    [
+        "Explain why the sky appears blue, but answer in exactly 3 sentences.",
+        "Explain why the sky is blue.",
+        "What is Python?",
+        "Explain recursion.",
+        "Tell me a joke.",
+        "What is quantum computing?",
+    ],
+)
+def test_general_ai_prompts_bypass_memory_middleware(general_prompt):
+    # Ensure memory middleware returns None so request falls through to AI (Gemini)
+    memory_middleware.pending_followup = None
+    res = memory_middleware.search(general_prompt)
+    assert res is None
+
+
+def test_learning_fact_retrieval_and_formatting():
+    from core.memory.vector_index import vector_index
+    vector_index.build()
+    memory_middleware.pending_followup = None
+    res = memory_middleware.search("What am I currently learning?")
+    assert res is not None
+    assert "c++" in res.lower() or "learning" in res.lower()

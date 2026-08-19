@@ -51,6 +51,7 @@ class FactParser:
 
                     {
                         "category": category,
+                        "source": file.stem,
                         "field": current_field,
                         "value": line,
                     }
