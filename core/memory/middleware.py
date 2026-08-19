@@ -55,12 +55,42 @@ class MemoryMiddleware:
         ):
             return None
 
+        overview_phrases = [
+            "what do you know about me",
+            "what do you remember about me",
+            "tell me what you know",
+            "what have you remembered",
+            "tell me about me",
+            "who am i",
+        ]
+
+        if any(phrase in text for phrase in overview_phrases):
+
+            from core.memory.fact_parser import fact_parser
+
+            facts = fact_parser.parse_memory()
+
+            if facts:
+
+                return fact_formatter.format_summary(facts)
+
+            return "I don't think you've told me that yet."
+
         fact = fact_retriever.retrieve(prompt)
 
         if fact:
+
             return fact_formatter.format(fact)
 
-        return None
+        from core.memory.fact_parser import fact_parser
+
+        facts = fact_parser.parse_memory()
+
+        if facts:
+
+            return fact_formatter.format_summary(facts)
+
+        return "I don't think you've told me that yet."
 
 
 memory_middleware = MemoryMiddleware()

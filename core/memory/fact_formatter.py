@@ -1,26 +1,33 @@
 """
 Fact Formatter
 
-Converts a structured memory fact
-into a natural language response.
+Converts structured memory facts
+into natural conversational responses.
 """
 
 
 class FactFormatter:
 
-    def format(self, fact):
+    def format(self, fact) -> str:
 
-        if fact is None:
+        if not fact:
 
-            return (
-                "I couldn't find anything about that."
-            )
+            return "I don't think you've told me that yet."
 
-        field = fact["field"].lower()
+        category = str(fact.get("category", "")).lower().strip()
 
-        value = fact["value"]
+        field = str(fact.get("field", "")).lower().strip()
+
+        value = str(fact.get("value", "")).strip()
+
+        if category == "projects" and field == "name":
+
+            return f"You're working on {value}."
 
         responses = {
+
+            "name":
+                f"Your name is {value}.",
 
             "birthday":
                 f"Your birthday is {value}.",
@@ -28,17 +35,35 @@ class FactFormatter:
             "favorite editor":
                 f"Your favorite editor is {value}.",
 
+            "editor":
+                f"Your favorite editor is {value}.",
+
+            "ide":
+                f"Your IDE is {value}.",
+
             "favorite programming language":
+                f"Your favorite programming language is {value}.",
+
+            "programming language":
+                f"Your favorite programming language is {value}.",
+
+            "language":
                 f"Your favorite programming language is {value}.",
 
             "likes":
                 f"You like {value}.",
 
-            "topic":
-                f"You are currently learning {value}.",
+            "like":
+                f"You like {value}.",
 
-            "name":
-                f"Your project is {value}.",
+            "topic":
+                f"You are learning {value}.",
+
+            "learning":
+                f"You are learning {value}.",
+
+            "project":
+                f"You're working on {value}.",
 
             "status":
                 f"Your project status is {value}.",
@@ -52,7 +77,163 @@ class FactFormatter:
 
             field,
 
-            f"{fact['field']}: {value}",
+            f"Your {field} is {value}.",
+
+        )
+
+    def format_summary(self, facts: list) -> str:
+
+        if not facts:
+
+            return "I don't think you've told me that yet."
+
+        name_val = None
+
+        birthday_val = None
+
+        editor_val = None
+
+        lang_val = None
+
+        learning_val = None
+
+        project_val = None
+
+        likes_list = []
+
+        other_phrases = []
+
+        for fact in facts:
+
+            cat = str(fact.get("category", "")).lower().strip()
+
+            field = str(fact.get("field", "")).lower().strip()
+
+            val = str(fact.get("value", "")).strip()
+
+            if not val:
+
+                continue
+
+            if cat == "projects" and field == "name":
+
+                project_val = val
+
+            elif field in ("name", "user name", "my name"):
+
+                name_val = val
+
+            elif field in ("birthday", "birthdate"):
+
+                birthday_val = val
+
+            elif "editor" in field or field == "ide":
+
+                editor_val = val
+
+            elif "language" in field:
+
+                lang_val = val
+
+            elif field in ("likes", "like"):
+
+                if val not in likes_list:
+
+                    likes_list.append(val)
+
+            elif "learning" in field or field == "topic":
+
+                learning_val = val
+
+            elif "project" in field:
+
+                project_val = val
+
+            else:
+
+                other_phrases.append(f"your {field} is {val}")
+
+        phrases = []
+
+        if name_val:
+
+            phrases.append(f"your name is {name_val}")
+
+        if likes_list:
+
+            if len(likes_list) == 1:
+
+                phrases.append(f"you like {likes_list[0]}")
+
+            elif len(likes_list) == 2:
+
+                phrases.append(f"you like {likes_list[0]} and {likes_list[1]}")
+
+            else:
+
+                phrases.append(
+
+                    f"you like {', '.join(likes_list[:-1])}, and {likes_list[-1]}"
+
+                )
+
+        if editor_val:
+
+            phrases.append(f"you prefer {editor_val}")
+
+        if lang_val and lang_val not in likes_list:
+
+            phrases.append(f"your favorite programming language is {lang_val}")
+
+        if project_val:
+
+            phrases.append(f"you're working on {project_val}")
+
+        if learning_val:
+
+            phrases.append(f"you're learning {learning_val}")
+
+        if birthday_val:
+
+            phrases.append(f"your birthday is {birthday_val}")
+
+        phrases.extend(other_phrases)
+
+        unique_phrases = []
+
+        for p in phrases:
+
+            if p not in unique_phrases:
+
+                unique_phrases.append(p)
+
+        if not unique_phrases:
+
+            return "I don't think you've told me that yet."
+
+        if len(unique_phrases) == 1:
+
+            first = unique_phrases[0]
+
+            return first[0].upper() + first[1:] + "."
+
+        if len(unique_phrases) <= 3:
+
+            body = ", ".join(unique_phrases[:-1]) + f", and {unique_phrases[-1]}"
+
+            return body[0].upper() + body[1:] + "."
+
+        top = unique_phrases[:3]
+
+        body = ", ".join(top[:-1]) + f", and {top[-1]}"
+
+        return (
+
+            f"I remember quite a few things about you. "
+
+            f"{body[0].upper() + body[1:]}, "
+
+            f"and I have a few other preferences saved if you'd like to hear more."
 
         )
 
