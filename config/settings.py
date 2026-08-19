@@ -1,4 +1,7 @@
 import os
+from dotenv import load_dotenv
+
+load_dotenv()
 
 # ==========================================================
 # APPLICATION
@@ -24,7 +27,7 @@ DEBUG = True
 #   claude
 #   ollama
 #
-AI_PROVIDER = "mock"
+AI_PROVIDER = "gemini"
 
 API_KEY = os.getenv("GEMINI_API_KEY")
 

@@ -13,6 +13,7 @@ Future providers:
 - Ollama
 """
 
+import os
 from google import genai
 
 from config.settings import (
@@ -33,14 +34,26 @@ class AIService:
 
         self.client = None
 
-        if self.provider == "gemini":
-
-            self.client = genai.Client(
-                api_key=API_KEY
-            )
+        self._init_client()
 
         logger.info(
             f"AI Provider: {self.provider}"
+        )
+
+    def _init_client(self):
+        if self.provider != "gemini":
+            self.client = None
+            return
+
+        api_key = os.getenv("GEMINI_API_KEY")
+
+        if not api_key or not api_key.strip():
+            raise ValueError(
+                "GEMINI_API_KEY environment variable is missing. Please set GEMINI_API_KEY in your .env file or environment."
+            )
+
+        self.client = genai.Client(
+            api_key=api_key
         )
 
     def set_provider(self, provider: str):
@@ -59,12 +72,7 @@ class AIService:
             )
 
         self.provider = provider
-
-        if provider == "gemini":
-
-            self.client = genai.Client(
-                api_key=API_KEY
-            )
+        self._init_client()
 
         logger.info(
             f"Switched AI provider to: {provider}"
