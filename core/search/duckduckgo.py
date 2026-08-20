@@ -58,9 +58,9 @@ class DuckDuckGoProvider(WebSearchProvider):
                 f"Web search provider '{self.name}' attempt {attempt}/{max_attempts}"
             )
             try:
-                response = requests.post(
+                response = requests.get(
                     url,
-                    data=data,
+                    params={"q": query.strip()},
                     headers=headers,
                     timeout=timeout,
                 )

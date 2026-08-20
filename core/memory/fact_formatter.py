@@ -32,6 +32,12 @@ class FactFormatter:
             "birthday":
                 f"Your birthday is {value}.",
 
+            "city":
+                f"You live in {value}.",
+
+            "location":
+                f"You live in {value}.",
+
             "dog_name":
                 f"Your dog's name is {value}.",
 

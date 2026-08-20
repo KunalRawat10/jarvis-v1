@@ -6,6 +6,7 @@ High-level interface for performing web searches in Jarvis.
 
 from config.settings import WEB_SEARCH_MAX_RESULTS, WEB_SEARCH_TIMEOUT
 from core.logger import logger
+from core.search.bing import BingProvider
 from core.search.duckduckgo import DuckDuckGoProvider
 from core.search.provider import SearchResponse, SearchResult, WebSearchProvider
 
@@ -17,7 +18,7 @@ class WebSearchService:
         provider: WebSearchProvider | list[WebSearchProvider] | None = None,
     ):
         if provider is None:
-            self.providers = [DuckDuckGoProvider()]
+            self.providers = [BingProvider(), DuckDuckGoProvider()]
         elif isinstance(provider, list):
             self.providers = provider
         else:

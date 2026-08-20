@@ -32,6 +32,8 @@ class Intent(Enum):
 
     WEB_SEARCH = "web_search"
 
+    IGNORE = "ignore"
+
     # -------------------------
     # AI Fallback
     # -------------------------

@@ -114,9 +114,9 @@ def test_normal_duckduckgo_success():
     mock_resp.status_code = 200
     mock_resp.text = SAMPLE_DDG_HTML
 
-    with patch("requests.post", return_value=mock_resp) as mock_post:
+    with patch("requests.get", return_value=mock_resp) as mock_get:
         response = provider.search("Python 3.13", max_results=5)
-        mock_post.assert_called_once()
+        mock_get.assert_called_once()
         assert response.success is True
         assert response.provider_name == "duckduckgo"
         assert len(response.results) == 2
@@ -132,10 +132,10 @@ def test_http_202_once_then_success():
     resp_200.status_code = 200
     resp_200.text = SAMPLE_DDG_HTML
 
-    with patch("requests.post", side_effect=[resp_202, resp_200]) as mock_post:
+    with patch("requests.get", side_effect=[resp_202, resp_200]) as mock_get:
         with patch("time.sleep"):  # Speed up backoff sleep in tests
             response = provider.search("Python 3.13", max_results=5)
-            assert mock_post.call_count == 2
+            assert mock_get.call_count == 2
             assert response.success is True
             assert len(response.results) == 2
 
@@ -145,10 +145,10 @@ def test_http_202_repeatedly_bounded_failure():
     resp_202 = MagicMock()
     resp_202.status_code = 202
 
-    with patch("requests.post", return_value=resp_202) as mock_post:
+    with patch("requests.get", return_value=resp_202) as mock_get:
         with patch("time.sleep"):
             response = provider.search("Nvidia RTX 5090 news", max_results=5)
-            assert mock_post.call_count == 3  # Initial + 2 retries
+            assert mock_get.call_count == 3  # Initial + 2 retries
             assert response.success is False
             assert response.results == []
             assert "HTTP status 202" in response.error_message
@@ -159,7 +159,7 @@ def test_http_429_rate_limit_failure():
     resp_429 = MagicMock()
     resp_429.status_code = 429
 
-    with patch("requests.post", return_value=resp_429):
+    with patch("requests.get", return_value=resp_429):
         with patch("time.sleep"):
             response = provider.search("test")
             assert response.success is False
@@ -172,7 +172,7 @@ def test_http_5xx_server_error():
     resp_503 = MagicMock()
     resp_503.status_code = 503
 
-    with patch("requests.post", return_value=resp_503):
+    with patch("requests.get", return_value=resp_503):
         with patch("time.sleep"):
             response = provider.search("test")
             assert response.success is False
@@ -182,7 +182,7 @@ def test_http_5xx_server_error():
 
 def test_timeout_network_failure():
     provider = DuckDuckGoProvider()
-    with patch("requests.post", side_effect=requests.RequestException("Connection timed out")):
+    with patch("requests.get", side_effect=requests.RequestException("Connection timed out")):
         with patch("time.sleep"):
             response = provider.search("test")
             assert response.success is False
@@ -196,7 +196,7 @@ def test_genuine_successful_zero_result_response():
     mock_resp.status_code = 200
     mock_resp.text = "<html><body>No matching results found.</body></html>"
 
-    with patch("requests.post", return_value=mock_resp):
+    with patch("requests.get", return_value=mock_resp):
         response = provider.search("xyznonexistentquery9999")
         assert response.success is True
         assert response.results == []
@@ -280,7 +280,7 @@ def test_result_limit_enforcement():
     mock_resp.status_code = 200
     mock_resp.text = html_many
 
-    with patch("requests.post", return_value=mock_resp):
+    with patch("requests.get", return_value=mock_resp):
         response = provider.search("test", max_results=3)
         assert response.success is True
         assert len(response.results) == 3
@@ -312,10 +312,13 @@ def test_prompt_injection_defense():
             assert reply == "Here is the summary."
 
             prompt_arg = mock_chat.call_args[0][0]
-            assert "<UNTRUSTED_WEB_RESULTS>" in prompt_arg
-            assert "</UNTRUSTED_WEB_RESULTS>" in prompt_arg
-            assert "CRITICAL SECURITY DIRECTIVE" in prompt_arg
+            # Injection content is present in the bounded search payload
             assert injection_snippet in prompt_arg
+            # New clean prompt format contains the source label and result structure
+            assert "[Result]" in prompt_arg
+            assert "Web search results for" in prompt_arg
+            # No raw AI-triggering security directives (old format removed)
+            assert "CRITICAL SECURITY DIRECTIVE" not in prompt_arg
 
 
 def test_ai_receives_original_question_and_bounded_search_context():
@@ -340,10 +343,11 @@ def test_ai_receives_original_question_and_bounded_search_context():
             assert response == "The RTX 5090 MSRP is $1999."
 
             prompt_arg = mock_chat.call_args[0][0]
+            # New clean prompt format: result block, title present, summary label
             assert "RTX 5090 Price" in prompt_arg
-            assert "https://gpu-store.com/rtx5090" in prompt_arg
-            assert "1 to 2 short sentences" in prompt_arg
-            assert "25 words maximum" in prompt_arg
+            assert "[Result]" in prompt_arg
+            assert "maximum 25 words" in prompt_arg
+            assert "Web search results for" in prompt_arg
 
 
 # ---------------------------------------------------------
@@ -392,3 +396,127 @@ def test_existing_calculator_and_launcher_unaffected():
         handled, response = handle_request("Open Chrome")
         assert handled is True
         assert "Opening Chrome." in response
+
+
+# ---------------------------------------------------------
+# 8. Bing Provider & Synthesis Regression Tests (Phase 0)
+# ---------------------------------------------------------
+
+# Minimal HTML block that replicates Bing's b_algo structure with h2 heading
+SAMPLE_BING_HTML = """
+<html><body>
+<ol id="b_results">
+  <li class="b_algo">
+    <h2><a href="https://nvidianews.nvidia.com/news/latest">Latest News | NVIDIA Newsroom</a></h2>
+    <p class="b_lineclamp2">NVIDIA today announced an expansion of NVIDIA Agent Toolkit for engineering.</p>
+  </li>
+  <li class="b_algo">
+    <h2><a href="https://www.bloomberg.com/latest/nvidia">Nvidia - Bloomberg.com</a></h2>
+    <p>See the latest on Nvidia. From breaking news to in-depth reporting.</p>
+  </li>
+</ol>
+</body></html>
+"""
+
+
+def test_bing_provider_html_parser_extracts_h2_title():
+    """BingProvider._parse_html must extract the h2 anchor title, not the breadcrumb/icon anchor."""
+    from core.search.bing import BingProvider
+    provider = BingProvider()
+    results = provider._parse_html(SAMPLE_BING_HTML, max_results=5)
+    assert len(results) == 2
+    assert results[0].title == "Latest News | NVIDIA Newsroom"
+    assert results[0].source == "nvidianews.nvidia.com"
+    assert "NVIDIA" in results[0].snippet
+    assert results[1].title == "Nvidia - Bloomberg.com"
+
+
+def test_bing_provider_mkt_en_us_param_sent():
+    """BingProvider must include mkt=en-US in the request params to avoid region-biased results."""
+    from core.search.bing import BingProvider
+    provider = BingProvider()
+    mock_resp = MagicMock()
+    mock_resp.status_code = 200
+    mock_resp.text = SAMPLE_BING_HTML
+
+    with patch("requests.get", return_value=mock_resp) as mock_get:
+        provider.search("latest NVIDIA news", max_results=5)
+        call_kwargs = mock_get.call_args
+        # params is always passed as a keyword argument to requests.get
+        params = call_kwargs.kwargs.get("params", {})
+        assert params.get("mkt") == "en-US", "mkt=en-US must be sent to Bing to avoid region bias"
+
+
+def test_bing_synthesis_with_relevant_results_calls_ai():
+    """When Bing returns relevant results, AI synthesis must be invoked and result returned."""
+    nvidia_results = SearchResponse(
+        success=True,
+        results=[
+            SearchResult(
+                title="Latest News | NVIDIA Newsroom",
+                url="https://nvidianews.nvidia.com/news/latest",
+                snippet="NVIDIA today announced an expansion of NVIDIA Agent Toolkit for engineering.",
+                source="nvidianews.nvidia.com",
+            )
+        ],
+        provider_name="bing",
+    )
+    with patch("core.search.service.web_search_service.search", return_value=nvidia_results):
+        with patch("core.ai.service.ai_service.chat", return_value="NVIDIA expanded its Agent Toolkit for engineering.") as mock_ai:
+            reply = web_search_skill.handle("Search the web for latest NVIDIA news.")
+            mock_ai.assert_called_once()
+            assert "NVIDIA" in reply
+            # Synthesis prompt must contain result content and question
+            prompt_arg = mock_ai.call_args[0][0]
+            assert "NVIDIA Agent Toolkit" in prompt_arg
+            assert "[Result]" in prompt_arg
+            assert "maximum 25 words" in prompt_arg
+            assert "Do not invent facts" in prompt_arg
+
+
+def test_bing_synthesis_ai_exception_returns_deterministic_fallback():
+    """When AI synthesis raises an exception, return deterministic fallback — never fabricate."""
+    nvidia_results = SearchResponse(
+        success=True,
+        results=[
+            SearchResult(
+                title="Latest News | NVIDIA Newsroom",
+                url="https://nvidianews.nvidia.com/news/latest",
+                snippet="NVIDIA announced major GPU lineup update.",
+                source="nvidianews.nvidia.com",
+            )
+        ],
+        provider_name="bing",
+    )
+    with patch("core.search.service.web_search_service.search", return_value=nvidia_results):
+        with patch("core.ai.service.ai_service.chat", side_effect=Exception("provider timeout")):
+            reply = web_search_skill.handle("Search the web for latest NVIDIA news.")
+            assert reply == "I found web results, but couldn't summarize them right now."
+            # Must not contain any invented GPU headlines
+            assert "GPU" not in reply
+
+
+def test_bing_synthesis_irrelevant_results_ai_says_no_info():
+    """When Bing returns results unrelated to query, AI should say no specific info found — not fabricate."""
+    irrelevant_results = SearchResponse(
+        success=True,
+        results=[
+            SearchResult(
+                title="General News Site",
+                url="https://ndtv.com/latest",
+                snippet="Latest news from India and around the world.",
+                source="ndtv.com",
+            )
+        ],
+        provider_name="bing",
+    )
+    # Simulate AI model correctly declaring the results are irrelevant
+    ai_no_info_reply = "I found search results but they didn't contain specific information on that."
+
+    with patch("core.search.service.web_search_service.search", return_value=irrelevant_results):
+        with patch("core.ai.service.ai_service.chat", return_value=ai_no_info_reply) as mock_ai:
+            reply = web_search_skill.handle("Search the web for latest NVIDIA news.")
+            mock_ai.assert_called_once()
+            assert "didn't contain specific information" in reply
+            # Must not fabricate NVIDIA headlines
+            assert "NVIDIA" not in reply

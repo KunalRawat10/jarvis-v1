@@ -191,12 +191,14 @@ class NotesSkill(Skill):
         # -------------------------
         # 5a. Contextual append ("inside it", "to it", "on it", "in the note", "on the note")
         contextual_write_match = re.search(
-            r"^(?:please\s+)?(?:write|add|put|append|type)\s+(.+?)\s+(?:inside|into|to|in|on|onto)\s+(?:it|that|the\s+note|this\s+note|the\s+file|this\s+file)$",
+            r"^(?:please\s+)?(?:write|add|put|append|type)[,\s]+\s*(.+?)\s+(?:inside|into|to|in|on|onto|and\s+sign|to\s+sign)?\s+(?:it|that|the\s+note|this\s+note|the\s+file|this\s+file)$",
             text,
             flags=re.IGNORECASE,
         )
         if contextual_write_match:
             raw_content = contextual_write_match.group(1).strip()
+            raw_content = re.sub(r"^[,\s:]+", "", raw_content)
+            raw_content = re.sub(r"\s+and\s+sign$", "", raw_content, flags=re.IGNORECASE).strip()
             content = self._resolve_user_name_if_requested(raw_content)
 
             active_note = notes_manager.get_active_note()

@@ -100,7 +100,7 @@ def execute_command(command):
 
     for app_name, (app_path, _) in apps.items():
 
-        if re.search(r"\b(open|launch|start)\s+" + re.escape(app_name) + r"\b", command):
+        if re.search(r"(?:\b(?:open|launch|start|run)\s+)?\b" + re.escape(app_name) + r"\b", command):
 
             logger.info(f"Opening application: {app_name}")
 

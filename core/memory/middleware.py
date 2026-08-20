@@ -82,6 +82,8 @@ class MemoryMiddleware:
             return f"I'll remember that your {field_name} is {val}."
         elif field_name in ("likes", "like"):
             return f"I'll remember that you like {val}."
+        elif field_name in ("city", "location"):
+            return f"I'll remember that you live in {val}."
         return "I've remembered that."
 
     def is_affirmative_followup(self, prompt: str) -> bool:

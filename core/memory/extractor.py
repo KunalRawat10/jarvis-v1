@@ -40,6 +40,20 @@ class MemoryExtractor:
             },
 
             # ---------------------------------
+            # Residence / Location
+            # ---------------------------------
+
+            {
+                "category": "profile",
+                "filename": "location",
+                "field": "city",
+                "patterns": [
+                    r"(?:remember[,\s]+)?(?:that\s+)?i (?:have been living in|am living in|live in)\s+(.+)",
+                    r"(?:remember[,\s]+)?(?:that\s+)?my city is\s+(.+)",
+                ],
+            },
+
+            # ---------------------------------
             # Pets / Animals
             # ---------------------------------
 

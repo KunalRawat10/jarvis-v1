@@ -25,8 +25,14 @@ class FactRetriever:
 
         score, fact = results[0]
 
+        q_lower = question.lower()
+        field_keywords = ["editor", "ide", "language", "birthday", "city", "location", "likes", "project", "hobbies", "hobby"]
+        for key in field_keywords:
+            if key in q_lower and key not in fact.get("field", "").lower():
+                return None
+
         # Ignore weak matches
-        if score < 0.25:
+        if score < 0.35:
             return None
 
         return fact

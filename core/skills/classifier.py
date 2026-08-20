@@ -232,7 +232,11 @@ class IntentClassifier:
             or re.search(r"\b(create|make|start|delete)\s+(?:a\s+|the\s+)?(note|file)\b", text)
             or re.search(r"\bnotes?\b.*?\b(called|named|titled|for)\b", text)
             or re.search(
-                r"\b(write|add|put|append|type)\b.*?\b(inside|into|to|in|on|onto)\s+(it|that|the\s+note|this\s+note|the\s+file|this\s+file)\b",
+                r"\b(write|add|put|append|type)\b.*?\b(?:inside|into|to|in|on|onto)?\s*(it|the\s+note|this\s+note|the\s+file|this\s+file)\b",
+                text,
+            )
+            or re.search(
+                r"\b(write|add|put|append|type)\b.*?\b(inside|into|to|in|on|onto)\s+that\b",
                 text,
             )
             or re.search(
@@ -316,6 +320,18 @@ class IntentClassifier:
         elif has_open_verb and has_app_target:
             # Launching desktop application -> LAUNCHER
             scores[Intent.LAUNCHER] += 5
+        elif has_app_target and not (has_search_intent or has_memory_pattern or has_note_action):
+            # Standalone or STT noise prefix app target (e.g. "plus, chrome", "chrome") -> LAUNCHER
+            scores[Intent.LAUNCHER] = max(scores[Intent.LAUNCHER] + 10, 10)
+
+        # 4. Interjection / Acknowledgement Precedence Detection (Intent.IGNORE)
+        interjection_patterns = [
+            r"^(?:oh|hmm|hmmm|ah|aha|huh|umm|uh|urgh)[.!?\s]*$",
+            r"^(?:thanks|thank\s+you|thankyou|thanks\s+jarvis|thank\s+you\s+jarvis)[.!?\s]*$",
+            r"^(?:okay|ok|alright|got\s+it|cool)[.!?\s]*$",
+        ]
+        if any(re.search(pat, text, flags=re.IGNORECASE) for pat in interjection_patterns):
+            scores[Intent.IGNORE] = max(scores.get(Intent.IGNORE, 0) + 20, 20)
 
         best_intent = max(
             scores,
