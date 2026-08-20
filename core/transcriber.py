@@ -41,8 +41,9 @@ def get_model():
 HOTWORDS = (
     "Jarvis, note, notes, write, create, read, delete, "
     "rename, folder, file, desktop, downloads, documents, "
-    "pictures, browser, google, youtube, github, shopping, "
-    "calculate, plus, minus, times, explain, binary, search, tree"
+    "pictures, browser, google, youtube, github, chrome, "
+    "notepad, calculator, calc, shopping, calculate, plus, "
+    "minus, times, explain, binary, search, tree"
 )
 
 INITIAL_PROMPT = (

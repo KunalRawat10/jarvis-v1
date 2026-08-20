@@ -6,6 +6,30 @@ from core.memory.context_retriever import context_retriever
 from core.memory.manager import memory_manager
 
 
+def is_explicitly_detailed_request(prompt: str) -> bool:
+    """
+    Check if the user explicitly requested long-form, detailed explanations,
+    or code generation, which should bypass the concise voice directive.
+    """
+    text = prompt.lower().strip()
+    detailed_triggers = [
+        "in detail",
+        "detailed",
+        "explain in detail",
+        "comprehensive",
+        "long response",
+        "full breakdown",
+        "step by step",
+        "write code",
+        "write a script",
+        "write a function",
+        "write an essay",
+        "write a story",
+        "code for",
+    ]
+    return any(trigger in text for trigger in detailed_triggers)
+
+
 def ask_ai(user_prompt: str) -> str:
     """
     Send a prompt to the AI service (which handles failover)
@@ -49,6 +73,13 @@ Current Conversation:
     else:
 
         full_prompt = conversation_prompt
+
+    if not is_explicitly_detailed_request(user_prompt):
+        full_prompt += (
+            "\n\n[SYSTEM VOICE DIRECTIVE]: Provide a direct, concise spoken answer "
+            "(approximately 2 to 3 short sentences, maximum 35 words). "
+            "Do not include Markdown formatting, introductory filler, or lists."
+        )
 
     logger.info("Sending request to AI Service...")
 
