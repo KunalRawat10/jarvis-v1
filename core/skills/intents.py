@@ -30,6 +30,8 @@ class Intent(Enum):
 
     SYSTEM = "system"
 
+    WEB_SEARCH = "web_search"
+
     # -------------------------
     # AI Fallback
     # -------------------------

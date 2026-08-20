@@ -6,9 +6,9 @@ Coordinates all memory operations.
 
 from pathlib import Path
 
-from core.memory.decision import decision_engine
 from core.memory.extractor import extractor
 from core.memory.storage import storage
+from core.memory.vector_index import vector_index
 
 
 class MemoryManager:
@@ -35,36 +35,8 @@ class MemoryManager:
                 memory["value"],
             )
 
-        decision = decision_engine.decide(
-            user_message
-        )
-
-        if decision.get("action") == "IGNORE":
-            return
-
-        category = decision.get("category")
-        filename = decision.get("filename")
-        content = decision.get("content")
-
-        if not (
-            category
-            and filename
-            and content
-        ):
-            return
-
-        filename = self._sanitize_filename(
-            filename
-        )
-
-        for field, value in content.items():
-
-            storage.save_memory(
-                category,
-                filename,
-                field,
-                value,
-            )
+        if extracted:
+            vector_index.invalidate()
 
     def _sanitize_filename(
         self,

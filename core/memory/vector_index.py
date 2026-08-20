@@ -17,7 +17,15 @@ class VectorIndex:
     def __init__(self):
 
         self.entries = []
+        self._dirty = False
         self._lock = threading.Lock()
+
+    def invalidate(self):
+        """
+        Mark the vector index as stale following a memory write.
+        """
+        with self._lock:
+            self._dirty = True
 
     def build(self):
 
@@ -77,6 +85,7 @@ class VectorIndex:
                 )
 
             self.entries = new_entries
+            self._dirty = False
 
             print(
                 f"Indexed {len(self.entries)} unique facts."
@@ -90,10 +99,10 @@ class VectorIndex:
     ):
 
         # -----------------------------
-        # Build the index only once,
-        # when it is first needed.
+        # Build the index if uninitialized
+        # or if marked dirty by a write.
         # -----------------------------
-        if not self.entries:
+        if not self.entries or self._dirty:
             self.build()
 
         query_vector = embedding_engine.encode(query)

@@ -1,4 +1,0 @@
-# Preferences
-
-## Likes
-dark mode

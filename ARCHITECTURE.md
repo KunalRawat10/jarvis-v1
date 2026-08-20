@@ -44,8 +44,10 @@ This document explains the project so a new developer or an automation agent can
 - `core/speech/normalizer.py`: lightweight mapping-based normalization for often-mistaken words.
 - `core/speech/engine.py`: text → clean → generate TTS → play.
 - `core/router.py`: intent classification and skill dispatch.
-- `core/skills/classifier.py`: keyword-weighted intent classifier; returns `Intent.AI` by default for unknown text.
+- `core/skills/classifier.py`: keyword-weighted intent classifier; classifies explicit web queries to `Intent.WEB_SEARCH` and returns `Intent.AI` by default for unknown text.
 - `core/skills/registry.py`: register and execute skills (Skill abstraction).
+- `core/skills/web_search.py`: `WebSearchSkill` handles `Intent.WEB_SEARCH`, extracts normalized queries (stripping voice STT variations like "search now web for"), executes web search, distinguishes provider failures from genuine zero-result searches, wraps results with prompt injection defenses (`<UNTRUSTED_WEB_RESULTS>`), and synthesizes answers via `ai_service`.
+- `core/search/`: isolated search module (`WebSearchProvider`, `DuckDuckGoProvider`, `WebSearchService`, `SearchResponse`). Implements bounded retries for transient HTTP 202/429/5xx/timeout status codes, multi-provider fallback ordering, and explicit failure vs zero-result semantics.
 - `core/ai/ai.py`: `ask_ai()` builds the conversation prompt, retrieves semantic memory context, calls `ai_service`, and updates memory/context.
 - `core/memory/storage.py`: persist structured memories as JSON and export Markdown for human-readable facts.
 - `core/memory/fact_parser.py`: parse exported Markdown into atomic facts.

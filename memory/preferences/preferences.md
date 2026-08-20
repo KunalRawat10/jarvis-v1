@@ -3,5 +3,8 @@
 ## Favorite Editor
 vs code
 
+## Favorite Programming Language
+Python
+
 ## Likes
-coffee
+coffee, dark mode

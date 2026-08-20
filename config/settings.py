@@ -77,11 +77,17 @@ AUDIO_DTYPE = "int16"
 # TEXT TO SPEECH
 # ==========================================================
 
-VOICE = "en-US-ChristopherNeural"
-
 TTS_VOICE = "en-US-AriaNeural"
 
-SPEECH_RATE = 175
+
+# ==========================================================
+# WEB SEARCH SETTINGS
+# ==========================================================
+
+WEB_SEARCH_TIMEOUT = float(os.getenv("WEB_SEARCH_TIMEOUT", "5.0"))
+WEB_SEARCH_MAX_RESULTS = int(os.getenv("WEB_SEARCH_MAX_RESULTS", "5"))
+WEB_SEARCH_RETRIES = int(os.getenv("WEB_SEARCH_RETRIES", "2"))
+WEB_SEARCH_RETRY_BACKOFF = float(os.getenv("WEB_SEARCH_RETRY_BACKOFF", "0.5"))
 
 
 # ==========================================================

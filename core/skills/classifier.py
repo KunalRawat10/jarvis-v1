@@ -36,6 +36,7 @@ class IntentClassifier:
                 "search": 3,
                 "google": 3,
                 "youtube": 3,
+                "gmail": 3,
                 "github": 3,
                 "website": 2,
                 "browse": 2,
@@ -129,6 +130,25 @@ class IntentClassifier:
 
             },
 
+            # ---------------------------------
+            # Web Search
+            # ---------------------------------
+
+            Intent.WEB_SEARCH: {
+
+                "search the web": 10,
+                "search online": 10,
+                "look up": 8,
+                "find information about": 8,
+                "search for": 6,
+                "latest information": 8,
+                "latest info": 8,
+                "latest news": 8,
+                "what happened today": 8,
+                "current price": 8,
+
+            },
+
         }
 
     def classify(
@@ -154,12 +174,99 @@ class IntentClassifier:
 
                     scores[intent] += weight
 
+        import re
+
+        # ---------------------------------
+        # Semantic Precedence Logic
+        # ---------------------------------
+        web_targets = [
+            "google",
+            "youtube",
+            "gmail",
+            "github",
+            "stackoverflow",
+            "reddit",
+            "facebook",
+            "twitter",
+            "x.com",
+            "chatgpt",
+            "wikipedia",
+            "amazon",
+            "netflix",
+            "website",
+            "web page",
+        ]
+
+        app_targets = [
+            "chrome",
+            "notepad",
+            "calculator",
+            "cmd",
+            "terminal",
+            "explorer",
+            "paint",
+            "word",
+            "excel",
+            "powerpoint",
+            "vscode",
+            "code",
+            "spotify",
+            "vlc",
+        ]
+
+        # 1. Detect explicit web-search action/pattern first
+        search_phrases = [
+            "search the web",
+            "search online",
+            "look up",
+            "find information about",
+            "find info about",
+            "find info on",
+            "latest information",
+            "latest info",
+            "latest news",
+            "what happened today",
+            "current price",
+        ]
+
+        has_search_intent = any(phrase in text for phrase in search_phrases) or bool(
+            re.search(
+                r"\b(search|look\s+up|find\s+info(rmation)?)\b.*(\bfor\b|\babout\b|\bon\b|\bonline\b|\bweb\b)",
+                text,
+            )
+        )
+
+        has_open_verb = any(
+            re.search(r"\b" + verb + r"\b", text)
+            for verb in ["open", "launch", "start", "browse", "go to"]
+        )
+        has_web_target = any(
+            re.search(r"\b" + target + r"\b", text) for target in web_targets
+        )
+        has_app_target = any(
+            re.search(r"\b" + target + r"\b", text) for target in app_targets
+        )
+
+        if has_search_intent:
+            # Explicit search intent takes precedence over browser site navigation
+            scores[Intent.WEB_SEARCH] = max(
+                scores[Intent.WEB_SEARCH] + 10,
+                scores[Intent.BROWSER] + 10,
+            )
+        elif has_open_verb and has_web_target:
+            # Navigation to a web target when no search intent exists -> BROWSER
+            scores[Intent.BROWSER] = max(
+                scores[Intent.BROWSER] + 5,
+                scores[Intent.LAUNCHER] + 5,
+            )
+        elif has_open_verb and has_app_target:
+            # Launching desktop application -> LAUNCHER
+            scores[Intent.LAUNCHER] += 5
+
         best_intent = max(
             scores,
             key=scores.get,
         )
-
-        import re
 
         # ---------------------------------
         # Contextual close/action reference (Launcher)
