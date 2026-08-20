@@ -224,19 +224,23 @@ class IntentClassifier:
         has_note_keyword = bool(re.search(r"\bnotes?\b", text)) and not is_notepad
         has_note_action = not is_notepad and bool(
             re.search(
-                r"\b(create|make|start|open|launch|read|view|show|delete|remove|list)\b.*?\bnotes?\b",
+                r"\b(create|make|start|delete|remove|list)\b.*?\b(notes?|files?)\b",
                 text,
             )
+            or re.search(r"\b(open|launch|read|view|show)\b.*?\bnotes?\b", text)
+            or re.search(r"\b(create|make|start)\s+(?:file\s+)?[\w\s-]+\.(?:text|txt|md)\b", text)
+            or re.search(r"\b(create|make|start|delete)\s+(?:a\s+|the\s+)?(note|file)\b", text)
             or re.search(r"\bnotes?\b.*?\b(called|named|titled|for)\b", text)
             or re.search(
-                r"\b(write|add|put|append|type)\b.*?\b(inside|into|to|in)\s+(it|that|the\s+note|this\s+note)\b",
+                r"\b(write|add|put|append|type)\b.*?\b(inside|into|to|in|on|onto)\s+(it|that|the\s+note|this\s+note|the\s+file|this\s+file)\b",
                 text,
             )
             or re.search(
-                r"\b(write|add|put|append)\b.*?\b(to|in|inside)\s+(?:the\s+note\s+|note\s+)\w+",
+                r"\b(write|add|put|append)\b.*?\b(to|in|inside|on|onto)\s+(?:the\s+note\s+|note\s+|the\s+file\s+|file\s+)\w+",
                 text,
             )
             or re.search(r"\bwhat\s+(?:is|are)\s+(?:in|inside)\s+.*?\bnote\b", text)
+            or text in ("jarvis note", "note", "notes", "open the note", "read the note", "create a note", "make a note")
         )
 
         if has_note_action or (
@@ -246,9 +250,25 @@ class IntentClassifier:
                 for verb in ["create", "make", "open", "read", "write", "add", "delete", "list"]
             )
         ):
-            scores[Intent.NOTES] = max(scores[Intent.NOTES] + 12, 12)
+            scores[Intent.NOTES] = max(scores[Intent.NOTES] + 15, 15)
 
-        # 2. Detect explicit web-search action/pattern
+        # 2. Detect explicit personal memory queries
+        # e.g., "what is my dog's name", "what's my favorite editor", "do you remember my dog", "what do you know about me"
+        has_memory_pattern = bool(
+            re.search(r"^(?:what\s+is|what\'?s|when\s+is|where\s+is|who\s+is|which\s+is|tell\s+me)\s+(?:about\s+)?my\b", text)
+            or re.search(r"\b(?:do\s+you|can\s+you|did\s+you)\s+(?:remember|recall|know)\s+(?:about\s+)?(?:me|my|what\s+i)\b", text)
+            or re.search(r"\b(?:what\s+do\s+you|what\s+have\s+you)\s+(?:remember|remembered|know|recalled)\s+about\s+(?:me|my|myself)\b", text)
+            or re.search(r"\b(?:what\s+have\s+i|what\s+did\s+i)\s+told?\s+you\s+about\s+(?:me|my|myself)\b", text)
+            or re.search(r"\b(?:who\s+am\s+i|tell\s+me\s+about\s+me|tell\s+me\s+about\s+myself)\b", text)
+            or re.search(r"\bmy\s+(?:favorite|favourite|preferred|preference|preferences|dog|cat|pet|pets|birthday|age|editor|ide|stack|project|projects|hobby|hobbies|email|phone|city)\b", text)
+            or re.search(r"\bwhat\s+(?:is|are)\s+my\b", text)
+            or text in ("what is my name", "what's my name", "who am i", "what do you know about me", "what do you remember about me")
+        ) and not has_note_action and not is_notepad
+
+        if has_memory_pattern:
+            scores[Intent.MEMORY] = max(scores[Intent.MEMORY] + 15, 15)
+
+        # 3. Detect explicit web-search action/pattern
         search_phrases = [
             "search the web",
             "search online",

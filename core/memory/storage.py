@@ -54,6 +54,7 @@ class MemoryStorage:
             / category
             / f"{filename}.json"
         )
+        json_path.parent.mkdir(parents=True, exist_ok=True)
 
         if json_path.exists():
 

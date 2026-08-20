@@ -57,98 +57,141 @@ class NotesSkill(Skill):
         # -------------------------
         # 1. List notes
         # -------------------------
-        if text in ["list notes", "list all notes", "show notes", "show all notes", "show my notes"]:
+        if text in ["list notes", "list all notes", "show notes", "show all notes", "show my notes", "list files"]:
             result = notes_manager.list_notes()
             context.record_skill(Intent.NOTES, "notes", result)
             return result
 
         # -------------------------
-        # 2. Create note
-        # e.g., "create a note called test", "make note shopping", "create note named test"
+        # 2. Create note / file
+        # e.g., "create a note", "create a note called test", "create test 3.text", "make note shopping"
         # -------------------------
         create_match = re.search(
-            r"^(?:please\s+)?(?:create|make|start)\s+(?:a\s+)?note(?:\s+(?:called|named|titled|for))?\s*(.+)$",
+            r"^(?:please\s+)?(?:create|make|start)\s+(?:a\s+)?(?:note|file)(?:\s+(?:called|named|titled|for))?(?:\s+(.+))?$",
             text,
             flags=re.IGNORECASE,
         )
         if not create_match:
             create_match = re.search(
-                r"^(?:please\s+)?note\s+(?:called|named|titled)\s*(.+)$",
+                r"^(?:please\s+)?(?:create|make|start)\s+(?:file\s+)?(.+?\.(?:text|txt|md))$",
                 text,
                 flags=re.IGNORECASE,
             )
+        if not create_match:
+            create_match = re.search(
+                r"^(?:please\s+)?(?:note|file)\s+(?:called|named|titled)\s*(.+)$",
+                text,
+                flags=re.IGNORECASE,
+            )
+        if not create_match and text in ("create a note", "create note", "make a note", "make note", "start a note", "start note", "jarvis note", "note"):
+            note_name = "note"
+            result = notes_manager.create_note(note_name)
+            context.record_skill(Intent.NOTES, "notes", result, target=note_name)
+            return result
 
         if create_match:
-            note_name = create_match.group(1).strip().strip("'\"")
-            # If user said "called test" or "named test" and regex didn't strip it
+            try:
+                raw_name = create_match.group(1)
+            except IndexError:
+                raw_name = None
+            note_name = (raw_name or "note").strip().strip("'\"")
             note_name = re.sub(r"^(?:called|named|titled|for)\s+", "", note_name, flags=re.IGNORECASE).strip()
-            if note_name:
-                result = notes_manager.create_note(note_name)
-                context.record_skill(Intent.NOTES, "notes", result, target=note_name)
-                return result
+            if not note_name:
+                note_name = "note"
+            result = notes_manager.create_note(note_name)
+            context.record_skill(Intent.NOTES, "notes", result, target=note_name)
+            return result
 
         # -------------------------
-        # 3. Open note (Action)
-        # e.g., "open test note", "open the test note", "open note called test"
+        # 3. Open note / file (Action)
+        # e.g., "open the note", "open test note", "open test 3.text", "open test, read.text"
         # -------------------------
         open_match = re.search(
-            r"^(?:please\s+)?(?:open|launch|view)\s+(?:the\s+|my\s+)?note(?:\s+(?:called|named|titled))?\s*(.+)$",
+            r"^(?:please\s+)?(?:open|launch|view)\s+(?:the\s+|my\s+)?(?:note|file)(?:\s+(?:called|named|titled))?(?:\s+(.+))?$",
             text,
             flags=re.IGNORECASE,
         )
         if not open_match:
             open_match = re.search(
-                r"^(?:please\s+)?(?:open|launch|view)\s+(?:the\s+|my\s+)?(.+?)\s+note$",
+                r"^(?:please\s+)?(?:open|launch|view)\s+(?:the\s+|my\s+)?(.+?)\s+(?:note|file)$",
                 text,
                 flags=re.IGNORECASE,
             )
+        if not open_match:
+            open_match = re.search(
+                r"^(?:please\s+)?(?:open|launch|view)\s+(?:file\s+)?(.+?\.(?:text|txt|md))$",
+                text,
+                flags=re.IGNORECASE,
+            )
+        if not open_match and text in ("open the note", "open note", "open active note", "open my note", "open file", "open the file"):
+            note_name = notes_manager.get_active_note() or "note"
+            result = notes_manager.open_note(note_name)
+            context.record_skill(Intent.NOTES, "notes", result, target=note_name)
+            return result
 
         if open_match:
-            note_name = open_match.group(1).strip().strip("'\"")
+            try:
+                raw_name = open_match.group(1)
+            except IndexError:
+                raw_name = None
+            note_name = (raw_name or notes_manager.get_active_note() or "note").strip().strip("'\"")
             note_name = re.sub(r"^(?:called|named|titled|for)\s+", "", note_name, flags=re.IGNORECASE).strip()
-            if note_name:
-                result = notes_manager.open_note(note_name)
-                context.record_skill(Intent.NOTES, "notes", result, target=note_name)
-                return result
+            result = notes_manager.open_note(note_name)
+            context.record_skill(Intent.NOTES, "notes", result, target=note_name)
+            return result
 
         # -------------------------
-        # 4. Read note (Information)
-        # e.g., "read test note", "what is in test note", "show test note"
+        # 4. Read note / file (Information)
+        # e.g., "read test note", "what is in test note", "read test 3.text"
         # -------------------------
         read_match = re.search(
-            r"^(?:please\s+)?(?:read|get)\s+(?:the\s+|my\s+)?note(?:\s+(?:called|named|titled))?\s*(.+)$",
+            r"^(?:please\s+)?(?:read|get)\s+(?:the\s+|my\s+)?(?:note|file)(?:\s+(?:called|named|titled))?(?:\s+(.+))?$",
             text,
             flags=re.IGNORECASE,
         )
         if not read_match:
             read_match = re.search(
-                r"^(?:please\s+)?(?:read|get)\s+(?:the\s+|my\s+)?(.+?)\s+note$",
+                r"^(?:please\s+)?(?:read|get)\s+(?:the\s+|my\s+)?(.+?)\s+(?:note|file)$",
                 text,
                 flags=re.IGNORECASE,
             )
         if not read_match:
             read_match = re.search(
-                r"^(?:please\s+)?what\s+(?:is|are)\s+(?:in|inside)\s+(?:the\s+|my\s+)?(?:note\s+called\s+|note\s+named\s+|note\s+)?(.+)$",
+                r"^(?:please\s+)?(?:read|get)\s+(?:file\s+)?(.+?\.(?:text|txt|md))$",
                 text,
                 flags=re.IGNORECASE,
             )
+        if not read_match:
+            read_match = re.search(
+                r"^(?:please\s+)?what\s+(?:is|are)\s+(?:in|inside)\s+(?:the\s+|my\s+)?(?:note\s+called\s+|note\s+named\s+|note\s+|file\s+)?(.+)$",
+                text,
+                flags=re.IGNORECASE,
+            )
+        if not read_match and text in ("read the note", "read note", "read active note", "read my note", "read file", "read the file"):
+            note_name = notes_manager.get_active_note() or "note"
+            result = notes_manager.read_note(note_name)
+            context.record_skill(Intent.NOTES, "notes", result, target=note_name)
+            return result
 
         if read_match:
-            note_name = read_match.group(1).strip().strip("'\"")
-            note_name = re.sub(r"\s+note$", "", note_name, flags=re.IGNORECASE).strip()
+            try:
+                raw_name = read_match.group(1)
+            except IndexError:
+                raw_name = None
+            note_name = (raw_name or notes_manager.get_active_note() or "note").strip().strip("'\"")
+            note_name = re.sub(r"\s+(?:note|file)$", "", note_name, flags=re.IGNORECASE).strip()
             note_name = re.sub(r"^(?:called|named|titled|for)\s+", "", note_name, flags=re.IGNORECASE).strip()
-            if note_name:
-                result = notes_manager.read_note(note_name)
-                context.record_skill(Intent.NOTES, "notes", result, target=note_name)
-                return result
+            result = notes_manager.read_note(note_name)
+            context.record_skill(Intent.NOTES, "notes", result, target=note_name)
+            return result
 
         # -------------------------
         # 5. Write / Append to note (Contextual vs Explicit)
-        # e.g., "write my name inside it", "add milk to shopping note", "put eggs in the note"
+        # e.g., "write my name on it", "write my name inside it", "add milk to shopping note", "put eggs in the note"
         # -------------------------
-        # 5a. Contextual append ("inside it", "to it", "in the note")
+        # 5a. Contextual append ("inside it", "to it", "on it", "in the note", "on the note")
         contextual_write_match = re.search(
-            r"^(?:please\s+)?(?:write|add|put|append|type)\s+(.+?)\s+(?:inside|into|to|in)\s+(?:it|that|the\s+note|this\s+note)$",
+            r"^(?:please\s+)?(?:write|add|put|append|type)\s+(.+?)\s+(?:inside|into|to|in|on|onto)\s+(?:it|that|the\s+note|this\s+note|the\s+file|this\s+file)$",
             text,
             flags=re.IGNORECASE,
         )
@@ -166,14 +209,14 @@ class NotesSkill(Skill):
 
         # 5b. Explicit note append ("write milk to shopping", "add eggs in note shopping")
         explicit_write_match = re.search(
-            r"^(?:please\s+)?(?:write|add|put|append|type)\s+(.+?)\s+(?:inside|into|to|in)\s+(?:the\s+note\s+|note\s+)?(.+)$",
+            r"^(?:please\s+)?(?:write|add|put|append|type)\s+(.+?)\s+(?:inside|into|to|in|on|onto)\s+(?:the\s+note\s+|note\s+|the\s+file\s+|file\s+)?(.+)$",
             text,
             flags=re.IGNORECASE,
         )
         if explicit_write_match:
             raw_content = explicit_write_match.group(1).strip()
             note_name = explicit_write_match.group(2).strip().strip("'\"")
-            note_name = re.sub(r"\s+note$", "", note_name, flags=re.IGNORECASE).strip()
+            note_name = re.sub(r"\s+(?:note|file)$", "", note_name, flags=re.IGNORECASE).strip()
             note_name = re.sub(r"^(?:called|named|titled|for)\s+", "", note_name, flags=re.IGNORECASE).strip()
 
             content = self._resolve_user_name_if_requested(raw_content)
@@ -183,23 +226,27 @@ class NotesSkill(Skill):
                 return result
 
         # -------------------------
-        # 6. Delete note
+        # 6. Delete note / file
         # e.g., "delete note test", "remove the test note"
         # -------------------------
         delete_match = re.search(
-            r"^(?:please\s+)?(?:delete|remove)\s+(?:the\s+|my\s+)?note(?:\s+(?:called|named|titled))?\s*(.+)$",
+            r"^(?:please\s+)?(?:delete|remove)\s+(?:the\s+|my\s+)?(?:note|file)(?:\s+(?:called|named|titled))?(?:\s+(.+))?$",
             text,
             flags=re.IGNORECASE,
         )
         if not delete_match:
             delete_match = re.search(
-                r"^(?:please\s+)?(?:delete|remove)\s+(?:the\s+|my\s+)?(.+?)\s+note$",
+                r"^(?:please\s+)?(?:delete|remove)\s+(?:the\s+|my\s+)?(.+?)\s+(?:note|file)$",
                 text,
                 flags=re.IGNORECASE,
             )
 
         if delete_match:
-            note_name = delete_match.group(1).strip().strip("'\"")
+            try:
+                raw_name = delete_match.group(1)
+            except IndexError:
+                raw_name = None
+            note_name = (raw_name or notes_manager.get_active_note() or "").strip().strip("'\"")
             note_name = re.sub(r"^(?:called|named|titled|for)\s+", "", note_name, flags=re.IGNORECASE).strip()
             if note_name:
                 result = notes_manager.delete_note(note_name)

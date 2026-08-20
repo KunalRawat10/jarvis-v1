@@ -36,15 +36,32 @@ def test_target_category_routing():
     assert classifier.classify("Close this tab") == Intent.BROWSER
 
     # Notes -> NOTES
+    assert classifier.classify("Create a note.") == Intent.NOTES
+    assert classifier.classify("Create a note") == Intent.NOTES
+    assert classifier.classify("Create test 3.text") == Intent.NOTES
     assert classifier.classify("Create a note called test") == Intent.NOTES
     assert classifier.classify("Create note named test") == Intent.NOTES
     assert classifier.classify("Make a note called test") == Intent.NOTES
     assert classifier.classify("Write my name inside it") == Intent.NOTES
+    assert classifier.classify("Write my name on it.") == Intent.NOTES
     assert classifier.classify("Add items to it") == Intent.NOTES
+    assert classifier.classify("Open the note") == Intent.NOTES
     assert classifier.classify("Open test note") == Intent.NOTES
     assert classifier.classify("Open the test note") == Intent.NOTES
     assert classifier.classify("Read note test") == Intent.NOTES
     assert classifier.classify("What is inside test note") == Intent.NOTES
+
+    # Memory Queries -> MEMORY
+    assert classifier.classify("What is my dog's name?") == Intent.MEMORY
+    assert classifier.classify("What's my dog's name?") == Intent.MEMORY
+    assert classifier.classify("Do you remember my dog?") == Intent.MEMORY
+    assert classifier.classify("What is my name?") == Intent.MEMORY
+    assert classifier.classify("What's my favorite editor?") == Intent.MEMORY
+    assert classifier.classify("What is my favorite programming language?") == Intent.MEMORY
+    assert classifier.classify("What do you know about me?") == Intent.MEMORY
+    assert classifier.classify("What do you remember about me?") == Intent.MEMORY
+    assert classifier.classify("Do you remember what I told you about my projects?") == Intent.MEMORY
+    assert classifier.classify("What have I told you about myself?") == Intent.MEMORY
 
     # Web Search queries -> WEB_SEARCH
     assert classifier.classify("Search Google for Python") == Intent.WEB_SEARCH
@@ -57,3 +74,5 @@ def test_target_category_routing():
 
     # General knowledge -> AI
     assert classifier.classify("What is Python?") == Intent.AI
+    assert classifier.classify("What is the capital of France?") == Intent.AI
+    assert classifier.classify("What is quantum computing?") == Intent.AI

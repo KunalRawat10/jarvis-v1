@@ -32,6 +32,24 @@ class FactFormatter:
             "birthday":
                 f"Your birthday is {value}.",
 
+            "dog_name":
+                f"Your dog's name is {value}.",
+
+            "dog":
+                f"Your dog's name is {value}.",
+
+            "cat_name":
+                f"Your cat's name is {value}.",
+
+            "cat":
+                f"Your cat's name is {value}.",
+
+            "pet_name":
+                f"Your pet's name is {value}.",
+
+            "pet":
+                f"Your pet is {value}.",
+
             "favorite editor":
                 f"Your favorite editor is {value}.",
 
@@ -77,7 +95,7 @@ class FactFormatter:
 
             field,
 
-            f"Your {field} is {value}.",
+            f"Your {field.replace('_', ' ')} is {value}.",
 
         )
 

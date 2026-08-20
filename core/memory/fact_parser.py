@@ -64,7 +64,8 @@ class FactParser:
 
     def parse_memory(self):
 
-        memory_root = Path("memory")
+        from core.memory.storage import storage
+        memory_root = storage.root
 
         all_facts = []
 

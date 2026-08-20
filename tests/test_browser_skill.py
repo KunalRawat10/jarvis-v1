@@ -33,22 +33,28 @@ def test_close_google_tab_explicit_handling():
     assert classifier.classify("Close Google") == Intent.BROWSER
     assert classifier.classify("Close the Google tab") == Intent.BROWSER
 
-    handled, response = handle_request("Close Google")
-    assert handled is True
-    assert "I can open Google, but I cannot close individual browser tabs directly" in response
+    with patch.object(browser_skill, "_close_browser_tab", return_value=True) as mock_close:
+        handled, response = handle_request("Close Google")
+        assert handled is True
+        assert "Closed Google." in response
+        mock_close.assert_called_once_with(site_name="google")
 
-    handled2, response2 = handle_request("Close the Google tab")
-    assert handled2 is True
-    assert "I can open Google, but I cannot close individual browser tabs directly" in response2
+    with patch.object(browser_skill, "_close_browser_tab", return_value=True) as mock_close:
+        handled2, response2 = handle_request("Close the Google tab")
+        assert handled2 is True
+        assert "Closed Google." in response2
+        mock_close.assert_called_once_with(site_name="google")
 
 
 def test_close_generic_tab_explicit_guidance():
     assert classifier.classify("Close the tab") == Intent.BROWSER
     assert classifier.classify("Close this tab") == Intent.BROWSER
 
-    handled, response = handle_request("Close the tab")
-    assert handled is True
-    assert "I cannot close individual browser tabs directly" in response
+    with patch.object(browser_skill, "_close_browser_tab", return_value=True) as mock_close:
+        handled, response = handle_request("Close the tab")
+        assert handled is True
+        assert "Closed the tab." in response
+        mock_close.assert_called_once_with()
 
 
 def test_google_search_skill():

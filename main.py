@@ -128,7 +128,7 @@ def main():
                 break
 
             # -------------------------
-            # Skill Router
+            # 1. Skill Router
             # -------------------------
 
             handled, reply = handle_request(
@@ -136,20 +136,48 @@ def main():
             )
 
             # -------------------------
-            # Memory Middleware
+            # 2. Deterministic Memory Write
             # -------------------------
 
             if not handled:
 
-                reply = memory_middleware.search(
+                write_reply = memory_middleware.process_write(
                     user_prompt
                 )
 
+                if write_reply:
+                    handled = True
+                    reply = write_reply
+                    logger.info(
+                        f"Route decision:\n  input=\"{user_prompt}\"\n  intent=MEMORY_WRITE\n  handler=memory_writer\n  ai_fallback=false"
+                    )
+
             # -------------------------
-            # AI Fallback
+            # 3. Deterministic Memory Retrieval
             # -------------------------
 
-            if reply is None:
+            if not handled:
+
+                memory_reply = memory_middleware.search(
+                    user_prompt
+                )
+
+                if memory_reply:
+                    handled = True
+                    reply = memory_reply
+                    logger.info(
+                        f"Route decision:\n  input=\"{user_prompt}\"\n  intent=MEMORY_RETRIEVAL\n  handler=memory_reader\n  ai_fallback=false"
+                    )
+
+            # -------------------------
+            # 4. AI Fallback (Only when local handlers cannot answer)
+            # -------------------------
+
+            if not handled or reply is None:
+
+                logger.info(
+                    f"Route decision:\n  input=\"{user_prompt}\"\n  intent=UNKNOWN\n  handler=ai\n  ai_fallback=true"
+                )
 
                 logger.info(
                     "Using AI response."

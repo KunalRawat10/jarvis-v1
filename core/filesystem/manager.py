@@ -20,8 +20,10 @@ class FilesystemManager:
             "desktop": [
 
                 home / "Desktop",
+                home / "Desktop" / "Notes",
 
                 home / "OneDrive" / "Desktop",
+                home / "OneDrive" / "Desktop" / "Notes",
 
             ],
 
@@ -74,28 +76,37 @@ class FilesystemManager:
         import re
 
         target_norm = re.sub(r"\s+\.", ".", name.lower().strip())
+        target_stem = re.sub(r"\.(?:text|txt|md|pdf|docx|py|json)$", "", target_norm, flags=re.IGNORECASE).strip()
 
+        all_search_bases = []
         for folder_paths in self.folders.values():
+            all_search_bases.extend(folder_paths)
 
-            for base in folder_paths:
+        try:
+            from core.notes.manager import notes_manager
+            if notes_manager.notes_dir and notes_manager.notes_dir not in all_search_bases:
+                all_search_bases.append(notes_manager.notes_dir)
+        except Exception:
+            pass
 
-                if not base.exists():
+        for base in all_search_bases:
 
-                    continue
+            if not base.exists():
 
-                candidate = base / name
+                continue
 
-                if candidate.exists():
+            candidate = base / name
 
-                    return candidate
+            if candidate.exists():
+                return candidate
 
-                try:
-                    for item in base.iterdir():
-                        item_norm = re.sub(r"\s+\.", ".", item.name.lower().strip())
-                        if item_norm == target_norm:
-                            return item
-                except OSError:
-                    continue
+            try:
+                for item in base.iterdir():
+                    item_norm = re.sub(r"\s+\.", ".", item.name.lower().strip())
+                    if item_norm == target_norm or item.stem.lower() == target_stem:
+                        return item
+            except OSError:
+                continue
 
         return None
 
