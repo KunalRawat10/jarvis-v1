@@ -342,6 +342,8 @@ def test_ai_receives_original_question_and_bounded_search_context():
             prompt_arg = mock_chat.call_args[0][0]
             assert "RTX 5090 Price" in prompt_arg
             assert "https://gpu-store.com/rtx5090" in prompt_arg
+            assert "1 to 2 short sentences" in prompt_arg
+            assert "25 words maximum" in prompt_arg
 
 
 # ---------------------------------------------------------

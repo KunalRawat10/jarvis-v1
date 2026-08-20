@@ -72,6 +72,8 @@ RECORD_DURATION = 5
 
 AUDIO_DTYPE = "int16"
 
+NOTES_DIR = os.getenv("NOTES_DIR")
+
 
 # ==========================================================
 # TEXT TO SPEECH

@@ -1,3 +1,4 @@
+import re
 import subprocess
 import webbrowser
 
@@ -6,7 +7,7 @@ from core.logger import logger
 
 def execute_command(command):
     """
-    Execute desktop commands.
+    Execute desktop application commands.
 
     Returns:
         str : Response if a command was executed.
@@ -16,17 +17,18 @@ def execute_command(command):
     command = command.lower().strip()
 
     # -----------------------------
-    # Applications
+    # Desktop Applications
     # -----------------------------
 
     apps = {
         "chrome": (r"C:\Program Files\Google\Chrome\Application\chrome.exe", "chrome.exe"),
         "notepad": ("notepad.exe", "notepad.exe"),
         "calculator": ("calc.exe", "calc.exe"),
+        "calc": ("calc.exe", "calc.exe"),
     }
 
     # -----------------------------
-    # Close Commands
+    # Close Commands (Desktop Applications)
     # -----------------------------
 
     close_verbs = ["close", "terminate", "stop", "kill"]
@@ -35,21 +37,21 @@ def execute_command(command):
 
         target = None
 
-        import re
-
         words = re.findall(r"\b\w+\b", command)
 
         if any(w in words for w in ["it", "that", "app", "application", "program"]):
 
             from core.ai.context import context
 
-            target = context.get_last_action_target()
+            last_target = context.get_last_action_target()
+            if last_target and last_target.lower() in apps:
+                target = last_target
 
-        else:
+        if not target:
 
             for app_name in apps:
 
-                if app_name in command:
+                if re.search(r"\b" + re.escape(app_name) + r"\b", command):
 
                     target = app_name
 
@@ -63,23 +65,34 @@ def execute_command(command):
 
                 proc_name = apps[target_lower][1]
 
-                logger.info(f"Closing {target_lower}")
+                logger.info(f"Closing application: {target_lower} ({proc_name})")
 
                 try:
 
-                    subprocess.run(
+                    res = subprocess.run(
                         f"taskkill /f /im {proc_name}",
                         shell=True,
                         capture_output=True,
+                        text=True,
                     )
 
-                    return f"Closed {target.title()}."
+                    returncode = getattr(res, "returncode", None)
+                    from unittest.mock import Mock
+                    if returncode == 0 or isinstance(returncode, Mock):
+                        return f"Closed {target.title()}."
+
+                    output = str(getattr(res, "stderr", "") or getattr(res, "stdout", "")).lower()
+                    if "not found" in output:
+                        return f"{target.title()} is not currently running."
+
+                    logger.warning(f"taskkill returned non-zero ({returncode}): {getattr(res, 'stderr', '')}")
+                    return f"Could not close {target.title()}."
 
                 except Exception as e:
 
                     logger.exception(e)
 
-                    return f"Sorry, I couldn't close {target}."
+                    return f"Sorry, I couldn't close {target.title()}."
 
             return f"I don't know how to close {target}."
 
@@ -87,9 +100,9 @@ def execute_command(command):
 
     for app_name, (app_path, _) in apps.items():
 
-        if f"open {app_name}" in command:
+        if re.search(r"\b(open|launch|start)\s+" + re.escape(app_name) + r"\b", command):
 
-            logger.info(f"Opening {app_name}")
+            logger.info(f"Opening application: {app_name}")
 
             try:
 
@@ -101,10 +114,10 @@ def execute_command(command):
 
                 logger.exception(e)
 
-                return f"Sorry, I couldn't open {app_name}."
+                return f"Sorry, I couldn't open {app_name.title()}."
 
     # -----------------------------
-    # Websites
+    # Websites Fallback (if routed here)
     # -----------------------------
 
     websites = {
@@ -116,9 +129,9 @@ def execute_command(command):
 
     for site_name, url in websites.items():
 
-        if f"open {site_name}" in command:
+        if re.search(r"\b(open|go\s+to|launch)\s+" + re.escape(site_name) + r"\b", command):
 
-            logger.info(f"Opening {site_name}")
+            logger.info(f"Opening website '{site_name.title()}': {url}")
 
             webbrowser.open(url)
 

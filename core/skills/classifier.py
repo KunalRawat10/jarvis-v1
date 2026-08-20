@@ -2,9 +2,10 @@
 Intent Classifier
 
 Classifies user requests into high-level intents
-using weighted keyword scoring.
+using weighted keyword scoring and semantic precedence logic.
 """
 
+import re
 from core.skills.intents import Intent
 
 
@@ -121,12 +122,18 @@ class IntentClassifier:
                 "notes": 6,
 
                 "create note": 10,
+                "make note": 10,
+                "open note": 10,
                 "read note": 10,
                 "list notes": 10,
 
                 "write note": 10,
                 "append note": 10,
                 "delete note": 10,
+                "write inside": 10,
+                "add to it": 10,
+                "write to": 6,
+                "put in": 6,
 
             },
 
@@ -170,11 +177,9 @@ class IntentClassifier:
 
             for keyword, weight in keywords.items():
 
-                if keyword in text:
-
+                pattern = r"\b" + r"\s+".join(re.escape(w) for w in keyword.split()) + r"\b"
+                if re.search(pattern, text):
                     scores[intent] += weight
-
-        import re
 
         # ---------------------------------
         # Semantic Precedence Logic
@@ -214,7 +219,36 @@ class IntentClassifier:
             "vlc",
         ]
 
-        # 1. Detect explicit web-search action/pattern first
+        # 1. Notes Precedence Detection
+        is_notepad = bool(re.search(r"\bnotepad\b", text))
+        has_note_keyword = bool(re.search(r"\bnotes?\b", text)) and not is_notepad
+        has_note_action = not is_notepad and bool(
+            re.search(
+                r"\b(create|make|start|open|launch|read|view|show|delete|remove|list)\b.*?\bnotes?\b",
+                text,
+            )
+            or re.search(r"\bnotes?\b.*?\b(called|named|titled|for)\b", text)
+            or re.search(
+                r"\b(write|add|put|append|type)\b.*?\b(inside|into|to|in)\s+(it|that|the\s+note|this\s+note)\b",
+                text,
+            )
+            or re.search(
+                r"\b(write|add|put|append)\b.*?\b(to|in|inside)\s+(?:the\s+note\s+|note\s+)\w+",
+                text,
+            )
+            or re.search(r"\bwhat\s+(?:is|are)\s+(?:in|inside)\s+.*?\bnote\b", text)
+        )
+
+        if has_note_action or (
+            has_note_keyword
+            and any(
+                re.search(r"\b" + verb + r"\b", text)
+                for verb in ["create", "make", "open", "read", "write", "add", "delete", "list"]
+            )
+        ):
+            scores[Intent.NOTES] = max(scores[Intent.NOTES] + 12, 12)
+
+        # 2. Detect explicit web-search action/pattern
         search_phrases = [
             "search the web",
             "search online",
@@ -269,31 +303,40 @@ class IntentClassifier:
         )
 
         # ---------------------------------
-        # Contextual close/action reference (Launcher)
-        # e.g., "close it", "close chrome", "kill notepad"
+        # Close / Action Handling
+        # Distinguish: Website/Tab (BROWSER) vs Desktop Application (LAUNCHER)
         # ---------------------------------
         close_verbs = ["close", "terminate", "stop", "kill"]
         if any(re.search(r"\b" + verb + r"\b", text) for verb in close_verbs):
             from core.ai.context import context
 
             last_target = context.get_last_action_target()
-            known_targets = ["chrome", "notepad", "calculator"]
 
+            has_web_close = any(
+                re.search(r"\b" + re.escape(w) + r"\b", text)
+                for w in web_targets + ["tab", "tabs", "browser tab", "current tab", "this tab"]
+            )
+            has_app_close = any(
+                re.search(r"\b" + re.escape(app) + r"\b", text)
+                for app in app_targets + ["calc"]
+            )
             has_pronoun = any(
                 re.search(r"\b" + p + r"\b", text)
-                for p in ["it", "that", "app", "application", "program"]
-            )
-            has_known_target = any(
-                re.search(r"\b" + target + r"\b", text)
-                for target in known_targets
+                for p in ["it", "that", "app", "application", "program", "browser", "window"]
             )
 
-            if (has_pronoun and last_target is not None) or has_known_target:
-                scores[Intent.LAUNCHER] += 5
-                best_intent = max(
-                    scores,
-                    key=scores.get,
-                )
+            if has_web_close:
+                scores[Intent.BROWSER] = max(scores[Intent.BROWSER] + 15, 15)
+                best_intent = max(scores, key=scores.get)
+            elif has_app_close:
+                scores[Intent.LAUNCHER] = max(scores[Intent.LAUNCHER] + 15, 15)
+                best_intent = max(scores, key=scores.get)
+            elif has_pronoun and last_target:
+                if last_target.lower() in web_targets:
+                    scores[Intent.BROWSER] = max(scores[Intent.BROWSER] + 15, 15)
+                else:
+                    scores[Intent.LAUNCHER] = max(scores[Intent.LAUNCHER] + 15, 15)
+                best_intent = max(scores, key=scores.get)
 
         # ---------------------------------
         # Calculator Intent Detection
@@ -345,8 +388,9 @@ class IntentClassifier:
         # ---------------------------------
         # Open file extension detection:
         # e.g., open hello.text, open report.pdf
+        # (Exclude note commands handled above)
         # ---------------------------------
-        if text.startswith("open "):
+        if text.startswith("open ") and not has_note_action:
 
             if re.search(r"\b[a-zA-Z0-9_-]+\.[a-zA-Z0-9]{1,10}\b", text):
 
