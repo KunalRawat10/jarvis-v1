@@ -26,3 +26,6 @@ cache/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Runtime user data
+notes/

@@ -1,18 +1,8 @@
-from core.skills.manager import skill_manager
-from core.skills.launcher import LauncherSkill
+import pytest
+from unittest.mock import patch
+from core.router import handle_request
 
-skill_manager.register(
-    LauncherSkill()
-)
-
-print(
-    skill_manager.handle(
-        "Open Notepad"
-    )
-)
-
-print(
-    skill_manager.handle(
-        "Open Chrome"
-    )
-)
+def test_launcher_skill_routing():
+    with patch("subprocess.Popen"), patch("webbrowser.open"):
+        handled, response = handle_request("Open Calculator")
+        assert handled is True

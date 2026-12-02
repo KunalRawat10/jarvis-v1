@@ -1,0 +1,420 @@
+# Jarvis v1 — Memory System
+
+## Purpose
+
+This document describes the architecture, responsibilities, and evolution of Jarvis's long-term memory system.
+
+Jarvis uses semantic memory to remember persistent user information across conversations.
+
+Unlike conversation history, semantic memory survives application restarts and is retrieved using vector similarity.
+
+---
+
+# Design Philosophy
+
+The memory system is designed around three goals:
+
+1. Store only meaningful long-term information.
+
+2. Retrieve only information relevant to the current request.
+
+3. Keep one unified memory pipeline.
+
+There must never be competing memory systems.
+
+---
+
+# Memory Types
+
+Jarvis currently maintains two kinds of memory.
+
+## 1. Conversation Context
+
+Temporary.
+
+Exists only during the current conversation.
+
+Responsibilities:
+
+- Maintain recent messages.
+- Build prompts.
+- Compress older messages.
+- Support AI conversation.
+
+Managed by:
+
+```
+ConversationContext
+```
+
+---
+
+## 2. Semantic Long-Term Memory
+
+Persistent.
+
+Stored on disk.
+
+Retrieved using embeddings.
+
+Examples:
+
+- User preferences
+- Projects
+- Favorite tools
+- Important facts
+- Personal information the user explicitly asked Jarvis to remember
+
+Managed by:
+
+```
+MemoryManager
+```
+
+---
+
+# High-Level Architecture
+
+```
+User
+
+↓
+
+Conversation
+
+↓
+
+Memory Extraction
+
+↓
+
+Memory Decision
+
+↓
+
+Storage
+
+↓
+
+Embedding Index
+
+↓
+
+Persistent Memory
+```
+
+Retrieval follows the reverse direction.
+
+```
+User Question
+
+↓
+
+Fact Retriever
+
+↓
+
+Vector Search
+
+↓
+
+Relevant Memories
+
+↓
+
+Prompt Construction
+
+↓
+
+AI
+```
+
+---
+
+# Components
+
+## MemoryManager
+
+Coordinates the memory pipeline.
+
+Responsibilities:
+
+- Process conversations
+- Save memories
+- Retrieve memories
+- Sanitize filenames
+- Coordinate storage
+
+---
+
+## Extractor
+
+Extracts structured information from user messages.
+
+Examples:
+
+```
+My favorite editor is VS Code.
+
+↓
+
+favorite editor
+
+↓
+
+VS Code
+```
+
+The extractor should identify meaningful facts rather than entire conversations.
+
+---
+
+## Decision Engine
+
+Determines whether information should be stored.
+
+Possible outcomes include:
+
+- Save
+- Ignore
+
+Not every user message becomes memory.
+
+---
+
+## Storage
+
+Responsible for persistent storage.
+
+Responsibilities:
+
+- Save Markdown files
+- Load memories
+- Organize categories
+
+Storage should remain independent of retrieval.
+
+---
+
+## Vector Index
+
+Maintains semantic embeddings.
+
+Responsibilities:
+
+- Build embeddings
+- Perform similarity search
+- Return ranked matches
+
+This is the primary retrieval mechanism.
+
+---
+
+## Fact Retriever
+
+Receives a user question.
+
+Performs semantic search.
+
+Returns the most relevant stored fact.
+
+Weak matches are discarded.
+
+---
+
+## Memory Middleware
+
+Determines whether the current request should be answered directly from memory before invoking AI.
+
+Examples:
+
+```
+What is my favorite editor?
+
+↓
+
+Memory Middleware
+
+↓
+
+Fact Retriever
+
+↓
+
+Answer
+```
+
+This reduces unnecessary AI usage.
+
+---
+
+# Memory Categories
+
+Examples include:
+
+Projects
+
+Preferences
+
+Favorites
+
+Personal Information
+
+Learning
+
+Tools
+
+Additional categories may be added when necessary.
+
+---
+
+# Storage Format
+
+Memories are stored as Markdown.
+
+Example:
+
+```
+memory/
+
+    preferences/
+
+        editor.md
+
+    projects/
+
+        jarvis.md
+```
+
+This keeps memories readable and easy to inspect manually.
+
+---
+
+# Retrieval Flow
+
+```
+User Question
+
+↓
+
+Embedding
+
+↓
+
+Vector Search
+
+↓
+
+Best Match
+
+↓
+
+Confidence Check
+
+↓
+
+Memory
+
+↓
+
+Response
+```
+
+Only sufficiently similar memories should be returned.
+
+---
+
+# AI Integration
+
+Semantic memory is injected into prompts before contacting the language model.
+
+```
+Relevant Memory
+
++
+
+Conversation Context
+
+↓
+
+Prompt
+
+↓
+
+AI
+```
+
+This allows Jarvis to answer questions using long-term knowledge while keeping prompts concise.
+
+---
+
+# Architectural Rules
+
+There must only be one memory pipeline.
+
+Never introduce:
+
+MemoryManagerV2
+
+RetrieverV2
+
+Alternative vector indexes
+
+Duplicate embedding models
+
+Parallel memory databases
+
+Instead:
+
+Extend the existing implementation.
+
+---
+
+# Future Improvements
+
+Planned enhancements include:
+
+Memory importance scoring
+
+Automatic memory cleanup
+
+Memory editing
+
+Memory deletion
+
+Memory summarization
+
+Relationship graphs
+
+Temporal memory
+
+Semantic note retrieval
+
+Memory versioning
+
+These improvements should integrate into the current architecture.
+
+---
+
+# Privacy
+
+Memory is local-first.
+
+User information should remain on the local machine unless the user explicitly requests external synchronization.
+
+Persistent memory should never be uploaded automatically.
+
+---
+
+# Design Goals
+
+The memory system should remain:
+
+- Accurate
+- Explainable
+- Efficient
+- Modular
+- Extensible
+- Easy to inspect
+
+Long-term memory is one of Jarvis's defining capabilities and should evolve carefully without introducing unnecessary complexity.

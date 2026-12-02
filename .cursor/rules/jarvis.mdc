@@ -1,0 +1,186 @@
+---
+alwaysApply: true
+---
+---
+description: Jarvis Project Development Rules
+alwaysApply: true
+---
+
+# Jarvis Development Rules
+
+You are contributing to Jarvis, a modular offline-first AI assistant.
+
+Always follow these architectural rules.
+
+---
+
+# Project Goals
+
+- Keep the architecture clean.
+- Prefer maintainability over cleverness.
+- Avoid duplicate logic.
+- Preserve existing behavior unless explicitly asked to change it.
+- Make the smallest change necessary.
+
+---
+
+# Architecture
+
+## Skills
+
+Business logic MUST NOT live inside Skills.
+
+Skills should only:
+
+- receive the prompt
+- delegate to a manager/service
+- return the response
+
+Keep Skills thin.
+
+Managers contain the implementation.
+
+---
+
+## Managers
+
+Managers own all business logic.
+
+Examples:
+
+- FilesystemManager
+- MemoryManager
+- NotesManager
+
+Managers may call helper modules.
+
+---
+
+## Router
+
+The router should only decide where a request goes.
+
+It must never contain business logic.
+
+---
+
+## AI
+
+The AI is always the fallback.
+
+Never bypass the router unless instructed.
+
+---
+
+## Memory
+
+There must be only ONE active memory pipeline.
+
+Do not introduce duplicate retrievers,
+duplicate managers,
+or duplicate storage systems.
+
+Prefer the semantic memory implementation.
+
+---
+
+## Code Style
+
+Match the existing project style.
+
+Use:
+
+- type hints
+- docstrings
+- small functions
+- descriptive names
+
+Do not introduce new coding styles.
+
+---
+
+## Error Handling
+
+Return friendly messages.
+
+Do not crash.
+
+Avoid broad except blocks unless necessary.
+
+---
+
+## Refactoring Rules
+
+Do not delete working functionality.
+
+When refactoring:
+
+1. preserve behavior
+2. keep public APIs stable
+3. avoid regressions
+
+---
+
+## File Creation
+
+Only create new files when necessary.
+
+Prefer extending the current architecture.
+
+Do not create duplicate modules.
+
+---
+
+## Project Structure
+
+Business Logic
+
+core/<feature>/manager.py
+
+Skill
+
+core/skills/<feature>.py
+
+Helpers
+
+core/<feature>/*.py
+
+---
+
+## Output Rules
+
+When implementing features:
+
+1. inspect the existing architecture
+2. make the required changes
+3. show the complete diff
+4. explain why each file changed
+5. do not stop after planning
+
+---
+
+## Review Checklist
+
+Before finishing, verify:
+
+- architecture is consistent
+- no duplicate code
+- no unused imports
+- no regressions
+- existing tests should continue to work
+
+---
+
+## Long-Term Vision
+
+Jarvis will eventually contain:
+
+- Semantic Memory
+- Notes
+- Filesystem
+- Media
+- Planner
+- Local LLM
+- Multi-agent system
+
+Implement every feature with this future architecture in mind.

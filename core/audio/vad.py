@@ -12,7 +12,7 @@ class VoiceActivityDetector:
     def __init__(
         self,
         silence_threshold=300,
-        silence_duration=0.8,
+        silence_duration=1.2,
         sample_rate=16000,
         chunk_size=1024,
     ):
@@ -26,7 +26,7 @@ class VoiceActivityDetector:
 
         volume = np.abs(audio_chunk).mean()
 
-        return volume > self.threshold
+        return bool(volume > self.threshold)
 
     def max_silent_chunks(self):
 

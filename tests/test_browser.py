@@ -1,7 +1,4 @@
-from core.browser.utils import open_url
+import pytest
 
-print("Import successful!")
-
-result = open_url("https://www.openai.com")
-
-print(result)
+def test_browser_manual():
+    pytest.skip("Manual browser experiment")

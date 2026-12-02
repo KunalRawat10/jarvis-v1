@@ -1,0 +1,5 @@
+Metadata-Version: 2.4
+Name: jarvis-v1
+Version: 1.1.0
+Summary: Jarvis AI Assistant
+Requires-Python: >=3.12

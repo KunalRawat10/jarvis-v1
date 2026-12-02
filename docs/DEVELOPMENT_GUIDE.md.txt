@@ -1,0 +1,305 @@
+# Jarvis v1 — Development Guide
+
+## Purpose
+
+This document defines the recommended development workflow for Jarvis.
+
+It establishes the engineering practices, architectural expectations, and contribution process that should be followed when extending the project.
+
+The goal is to ensure Jarvis remains maintainable, modular, and consistent as it grows.
+
+---
+
+# Development Philosophy
+
+Jarvis is developed incrementally.
+
+Every change should improve the project while preserving its existing architecture.
+
+Development should prioritize:
+
+- Simplicity
+- Readability
+- Modularity
+- Maintainability
+- Extensibility
+
+Large rewrites should be avoided unless they solve a fundamental architectural problem.
+
+---
+
+# General Development Workflow
+
+Every feature should follow the same lifecycle.
+
+```
+Understand
+
+↓
+
+Design
+
+↓
+
+Review
+
+↓
+
+Implement
+
+↓
+
+Test
+
+↓
+
+Commit
+
+↓
+
+Push
+```
+
+Skipping steps usually leads to unnecessary complexity and technical debt.
+
+---
+
+# Step 1 — Understand
+
+Before writing any code:
+
+- Read the relevant subsystem.
+- Understand the existing architecture.
+- Identify the responsible components.
+- Avoid assumptions.
+
+The repository is always the primary source of truth.
+
+---
+
+# Step 2 — Design
+
+Before implementation:
+
+- Determine where the feature belongs.
+- Identify the affected files.
+- Consider how the feature integrates into the existing architecture.
+
+Favor extending existing components instead of creating new parallel systems.
+
+---
+
+# Step 3 — Review
+
+Before implementation, clearly explain:
+
+- What will change.
+- Why it needs to change.
+- Which files will be modified.
+- How the change fits into the architecture.
+
+Implementation should begin only after the design has been reviewed.
+
+---
+
+# Step 4 — Implement
+
+During implementation:
+
+- Modify only the files required.
+- Keep changes focused.
+- Preserve public interfaces whenever possible.
+- Avoid unrelated refactoring.
+
+Small, reviewable pull requests are preferred over large changes.
+
+---
+
+# Step 5 — Test
+
+Every meaningful change should be verified.
+
+Testing may include:
+
+- Manual verification
+- Existing automated tests
+- New tests where appropriate
+
+New functionality should not break existing behavior.
+
+---
+
+# Step 6 — Commit
+
+Each commit should represent one logical unit of work.
+
+Commit messages should clearly describe the change.
+
+Examples:
+
+```
+Add notes management
+
+Improve speech normalization
+
+Refactor filesystem manager
+```
+
+Avoid generic messages such as:
+
+```
+Update
+
+Fix
+
+Changes
+
+Miscellaneous
+```
+
+---
+
+# Step 7 — Push
+
+Push changes only after:
+
+- Reviewing the implementation.
+- Completing testing.
+- Creating meaningful commits.
+
+The repository becomes the new source of truth once changes are pushed.
+
+---
+
+# Repository Organization
+
+Every subsystem should remain independent.
+
+Typical repository structure:
+
+```
+config/
+
+core/
+
+docs/
+
+tests/
+```
+
+Business logic should remain inside its owning subsystem.
+
+---
+
+# Architectural Guidelines
+
+When extending Jarvis:
+
+- Preserve subsystem boundaries.
+- Extend existing systems whenever practical.
+- Keep components loosely coupled.
+- Prefer composition over duplication.
+- Avoid unnecessary abstractions.
+
+Architecture should remain understandable as the project grows.
+
+---
+
+# Code Quality Principles
+
+Good code should be:
+
+- Clear
+- Predictable
+- Well-structured
+- Easy to review
+- Easy to maintain
+
+Favor readability over cleverness.
+
+Future maintainers should understand code without requiring extensive explanation.
+
+---
+
+# Documentation
+
+Documentation should explain:
+
+- Why the project is designed this way.
+- How contributors should work.
+- Architectural decisions.
+
+Documentation should avoid duplicating implementation details that already exist in the source code.
+
+The repository remains the authoritative source for implementation.
+
+---
+
+# AI-Assisted Development
+
+AI assistants are collaborators, not autonomous contributors.
+
+They should:
+
+- Read the repository before making suggestions.
+- Explain architectural impact.
+- Identify affected files.
+- Wait for approval before implementation.
+
+They should not:
+
+- Rewrite working systems unnecessarily.
+- Introduce duplicate architectures.
+- Modify unrelated components.
+- Make assumptions without verifying the codebase.
+
+---
+
+# Git Workflow
+
+Recommended workflow:
+
+```
+Choose Feature
+
+↓
+
+Understand Existing Architecture
+
+↓
+
+Design
+
+↓
+
+Implement
+
+↓
+
+Test
+
+↓
+
+Commit
+
+↓
+
+Push
+```
+
+Meaningful commits are preferred over large batches of unrelated changes.
+
+---
+
+# Long-Term Objective
+
+Every contribution should improve at least one of the following:
+
+- Maintainability
+- Reliability
+- Modularity
+- Performance
+- Extensibility
+- Developer Experience
+
+Short-term convenience should never compromise the long-term quality of the project.

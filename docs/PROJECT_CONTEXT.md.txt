@@ -1,0 +1,133 @@
+# Jarvis v1 — Project Context
+
+## Overview
+
+Jarvis is a modular, local-first AI voice assistant written in Python.
+
+The project is designed around the idea that a personal AI assistant should execute tasks locally whenever possible and rely on Large Language Models (LLMs) only when local execution cannot satisfy the user's request.
+
+Rather than being a single AI chatbot, Jarvis is intended to become a scalable software platform composed of independent, reusable subsystems that work together to provide a seamless user experience.
+
+The project is developed incrementally with a strong emphasis on clean architecture, maintainability, and long-term extensibility.
+
+---
+
+# Vision
+
+The long-term vision of Jarvis is to become a production-quality desktop AI assistant capable of combining deterministic local automation with intelligent reasoning.
+
+As the project evolves, new capabilities should integrate naturally into the existing architecture without compromising simplicity or maintainability.
+
+Jarvis is intended to grow into a platform that supports advanced features such as semantic memory, intelligent task routing, local and cloud AI providers, planning, and eventually multi-agent orchestration.
+
+---
+
+# Design Philosophy
+
+Jarvis is built around several core principles.
+
+## Local-First
+
+Whenever possible, requests should be handled entirely on the local machine.
+
+Using an AI model should always be considered the final fallback rather than the default solution.
+
+This approach improves speed, reliability, privacy, and operating cost.
+
+---
+
+## Modular Architecture
+
+Every subsystem should have a clearly defined responsibility.
+
+New capabilities should extend the existing architecture instead of replacing it.
+
+The project should remain understandable regardless of its size.
+
+---
+
+## Single Responsibility
+
+Every component should perform one well-defined task.
+
+Examples include:
+
+- Request routing
+- Business logic
+- Speech processing
+- Memory management
+- AI communication
+
+Responsibilities should remain independent and well separated.
+
+---
+
+## Incremental Development
+
+Jarvis is intentionally developed through small, reviewable improvements.
+
+Large rewrites are discouraged.
+
+Features should integrate naturally into the existing architecture and preserve backward compatibility whenever practical.
+
+---
+
+## Human-Controlled Development
+
+AI assistants are development tools, not autonomous contributors.
+
+AI may assist with:
+
+- Architecture discussions
+- Design reviews
+- Code generation
+- Documentation
+- Testing suggestions
+
+However:
+
+- All code is reviewed manually.
+- All changes are applied manually.
+- All testing is performed manually.
+- All Git commits are created manually.
+- All repository changes are pushed manually.
+
+The developer remains responsible for every modification made to the project.
+
+---
+
+# Development Principles
+
+When extending Jarvis:
+
+- Prefer extending existing systems over creating parallel implementations.
+- Avoid unnecessary abstraction.
+- Keep modules loosely coupled.
+- Keep business logic separate from orchestration.
+- Preserve the existing architecture whenever possible.
+
+Architectural consistency is valued more highly than rapid feature development.
+
+---
+
+# Repository
+
+Official Repository
+
+https://github.com/KunalRawat10/jarvis-v1
+
+Primary Development Branch
+
+semantic-memory
+
+The development branch should be considered the authoritative source for the current state of the project.
+
+---
+
+# Long-Term Objective
+
+Jarvis is intended to become a reliable, extensible, and maintainable desktop AI platform rather than a collection of independent features.
+
+Every architectural decision should move the project closer to that objective.
+
+Features may change over time, technologies may evolve, and individual implementations may be replaced, but the project's guiding principles should remain stable.

@@ -1,4 +1,7 @@
 import os
+from dotenv import load_dotenv
+
+load_dotenv()
 
 # ==========================================================
 # APPLICATION
@@ -12,23 +15,38 @@ DEBUG = True
 
 
 # ==========================================================
-# AI SETTINGS
+# AI SETTINGS & FAILOVER CONFIGURATION
 # ==========================================================
 
-# Available:
-#   gemini
-#   mock
-#
-# Future:
-#   openai
-#   claude
-#   ollama
-#
-AI_PROVIDER = "mock"
+# Active primary provider / default
+AI_PROVIDER = "gemini"
 
 API_KEY = os.getenv("GEMINI_API_KEY")
 
-MODEL_NAME = "gemini-flash-latest"
+MODEL_NAME = "gemini-3.6-flash"
+
+# Failover Configuration
+AI_FAILOVER_ENABLED = os.getenv("AI_FAILOVER_ENABLED", "True").lower() == "true"
+AI_PROVIDER_PRIORITY = os.getenv(
+    "AI_PROVIDER_PRIORITY", "gemini,groq,openrouter,ollama"
+).split(",")
+
+AI_PROVIDER_COOLDOWN_SECONDS = int(os.getenv("AI_PROVIDER_COOLDOWN_SECONDS", "300"))
+AI_PROVIDER_RETRY_COUNT = int(os.getenv("AI_PROVIDER_RETRY_COUNT", "1"))
+
+# Provider Credentials & Models
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+GEMINI_MODEL_NAME = os.getenv("GEMINI_MODEL_NAME", "gemini-3.6-flash")
+
+GROQ_API_KEY = os.getenv("GROQ_API_KEY")
+GROQ_MODEL_NAME = os.getenv("GROQ_MODEL_NAME", "llama-3.1-8b-instant")
+
+OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
+OPENROUTER_MODEL_NAME = os.getenv("OPENROUTER_MODEL_NAME", "google/gemini-2.5-flash")
+OPENROUTER_MAX_TOKENS = int(os.getenv("OPENROUTER_MAX_TOKENS", "8192"))
+
+OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
+OLLAMA_MODEL_NAME = os.getenv("OLLAMA_MODEL_NAME", "llama3.2")
 
 
 # ==========================================================

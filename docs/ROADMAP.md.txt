@@ -1,0 +1,214 @@
+# Jarvis v1 — Development Roadmap
+
+## Purpose
+
+This roadmap outlines the planned evolution of Jarvis.
+
+It provides a high-level view of development priorities, long-term direction, and major milestones without prescribing implementation details.
+
+Unlike the architecture documents, this file is expected to evolve as the project progresses.
+
+---
+
+# Current Status
+
+**Project Status**
+
+🟢 Active Development
+
+**Architecture**
+
+🟢 Stable
+
+**Primary Development Branch**
+
+semantic-memory
+
+---
+
+# Development Philosophy
+
+Development follows several guiding principles:
+
+- Local-first execution
+- Modular architecture
+- Incremental development
+- AI as the final fallback
+- Human-reviewed code
+- Maintainable software over rapid feature growth
+
+Features should be implemented because they improve the assistant—not simply because they are technically interesting.
+
+---
+
+# Development Milestones
+
+## Phase 1 — Foundation
+
+**Status**
+
+✅ Completed
+
+### Goals
+
+Establish a clean, modular architecture that future features can build upon.
+
+---
+
+## Phase 2 — Core Productivity
+
+**Status**
+
+🟡 In Progress
+
+### Goals
+
+Expand Jarvis into a capable desktop productivity assistant by extending its local capabilities.
+
+Examples may include improvements to existing skills and the addition of new local functionality.
+
+---
+
+## Phase 3 — Intelligent Routing
+
+**Status**
+
+🔵 Planned
+
+### Goals
+
+Improve request understanding and routing accuracy.
+
+Potential areas include:
+
+- Semantic routing
+- Smarter intent resolution
+- Tool selection improvements
+
+---
+
+## Phase 4 — Speech Intelligence
+
+**Status**
+
+🔵 Planned
+
+### Goals
+
+Improve natural voice interaction.
+
+Potential areas include:
+
+- Wake word detection
+- Echo suppression
+- Better microphone handling
+- Speech pipeline improvements
+
+---
+
+## Phase 5 — AI Evolution
+
+**Status**
+
+🔵 Planned
+
+### Goals
+
+Expand AI capabilities while preserving provider independence.
+
+Potential areas include:
+
+- Additional AI providers
+- Local language models
+- Dynamic provider selection
+- Context optimization
+
+---
+
+## Phase 6 — Planning & Automation
+
+**Status**
+
+🔵 Planned
+
+### Goals
+
+Enable Jarvis to execute complex workflows rather than isolated commands.
+
+Potential areas include:
+
+- Task planning
+- Multi-step execution
+- Tool orchestration
+
+---
+
+## Phase 7 — Multi-Agent Architecture
+
+**Status**
+
+🔵 Long-Term
+
+### Goals
+
+Introduce specialized agents coordinated through a single user-facing assistant.
+
+Potential capabilities include:
+
+- Planning
+- Coding
+- Research
+- Memory management
+- Browser automation
+
+The exact implementation will be determined when the project reaches this stage.
+
+---
+
+# Engineering Priorities
+
+Regardless of the current milestone, the following priorities should remain constant:
+
+1. Stability
+2. Maintainability
+3. Extensibility
+4. Performance
+5. User Experience
+
+New functionality should never compromise these priorities.
+
+---
+
+# Technical Debt
+
+Regularly review and improve:
+
+- Documentation
+- Test coverage
+- Error handling
+- Logging
+- Performance
+- Code organization
+
+Reducing technical debt is considered part of normal development.
+
+---
+
+# Definition of Done
+
+A milestone or feature should be considered complete only when:
+
+- Architecture remains consistent.
+- Functionality has been tested.
+- Documentation has been updated where appropriate.
+- Existing functionality continues to work.
+- Changes have been committed.
+- Repository is synchronized.
+
+---
+
+# Living Document
+
+This roadmap intentionally describes direction rather than implementation.
+
+Milestones may evolve as the project matures, but changes should remain consistent with Jarvis's core philosophy and architectural principles.
